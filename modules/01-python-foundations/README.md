@@ -15,7 +15,7 @@ applications) is built on the ideas introduced here.
 |---|--------|-----------|
 | 01 | [Variables, data types and operators](lesson-01-variables-and-types/lesson.md) | names vs objects, `int`/`float`/`str`/`bool`/`None`, operators, conversion, `Decimal` for money |
 | 02 | [Control flow: conditions and loops](lesson-02-control-flow/lesson.md) | `if/elif/else`, truthiness, `for`, `while`, `range`, `break`/`continue`, loop patterns |
-| 03 | Functions, scope and docstrings | _planned_ |
+| 03 | [Functions, scope and docstrings](lesson-03-functions/lesson.md) | parameters, `*args`/`**kwargs`, keyword-only, mutable defaults, LEGB, closures, registries, pure functions, docstrings |
 | 04 | Strings and text processing | _planned_ |
 | 05 | Lists and tuples | _planned_ |
 | 06 | Dictionaries and sets | _planned_ |

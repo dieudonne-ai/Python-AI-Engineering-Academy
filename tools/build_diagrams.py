@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 M01 = ROOT / "modules" / "01-python-foundations"
 L01 = M01 / "lesson-01-variables-and-types" / "diagrams"
 L02 = M01 / "lesson-02-control-flow" / "diagrams"
+L03 = M01 / "lesson-03-functions" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -276,6 +277,185 @@ def loop_patterns() -> None:
     save(fig, L02 / "loop_patterns.png")
 
 
+# --------------------------------------------------------------------------- lesson 03
+def parameter_kinds() -> None:
+    fig, ax = new_canvas(12.5, 4.6)
+    ax.text(
+        6.25,
+        4.35,
+        "The five kinds of parameters, in the order they must appear",
+        ha="center",
+        fontsize=13,
+    )
+    ax.text(
+        6.25,
+        3.7,
+        "def f(a, b, /, c, d=4, *args, e, f=6, **kwargs):",
+        ha="center",
+        fontsize=12,
+        family="monospace",
+    )
+    kinds = [
+        (1.25, "a, b, /", "positional-only", "f(1, 2, ...)\nnot f(a=1)", LIGHT["red"], RED),
+        (
+            3.75,
+            "c, d=4",
+            "positional or\nkeyword",
+            "f(1, 2, 3)\nf(1, 2, c=3)",
+            LIGHT["blue"],
+            BLUE,
+        ),
+        (
+            6.25,
+            "*args",
+            "extra positional\n-> tuple",
+            "f(1, 2, 3, 4, 5, 6)\nargs=(5, 6)",
+            LIGHT["orange"],
+            ORANGE,
+        ),
+        (
+            8.75,
+            "e, f=6",
+            "keyword-only\n(after * or *args)",
+            "must write\ne=..., f=...",
+            LIGHT["green"],
+            GREEN,
+        ),
+        (
+            11.25,
+            "**kwargs",
+            "extra keyword\n-> dict",
+            "f(..., e=1, seed=7)\nkwargs={'seed': 7}",
+            "#eeeeee",
+            GREY,
+        ),
+    ]
+    for x, code, label, example, face, edge in kinds:
+        top = box(ax, x, 2.75, 2.3, 0.55, code, face, edge, mono=True)
+        box(ax, x, 1.75, 2.3, 0.75, label, "white", edge, fontsize=8.5)
+        ax.text(
+            x, 0.75, example, ha="center", va="center", fontsize=7.5, family="monospace", color=GREY
+        )
+        arrow(ax, (x, 3.5), top["top"], edge)
+    ax.text(
+        6.25,
+        0.12,
+        "Keyword-only options make calls self-documenting: "
+        "split(data, test_size=0.2, shuffle=True)",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L03 / "parameter_kinds.png")
+
+
+def legb_scope() -> None:
+    fig, ax = new_canvas(10, 5.6)
+    ax.text(
+        5, 5.35, "Name lookup: Local -> Enclosing -> Global -> Built-in", ha="center", fontsize=13
+    )
+    layers = [
+        (9.4, 4.9, "Built-in:  len, print, sum, max, range ...", "#eeeeee", GREY),
+        (8.2, 4.0, "Global (module):  RATE = 0.01,  def outer(): ...", LIGHT["blue"], BLUE),
+        (7.0, 3.1, "Enclosing (outer):  rate = 0.02", LIGHT["orange"], ORANGE),
+        (5.8, 2.2, "Local (inner):  amount, fee", LIGHT["green"], GREEN),
+    ]
+    for width, top, label, face, edge in layers:
+        height = top - 0.25
+        x0 = 5 - width / 2
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0, 0.25),
+                width,
+                height,
+                boxstyle="round,pad=0.05",
+                facecolor=face,
+                edgecolor=edge,
+                lw=1.6,
+            )
+        )
+        ax.text(x0 + 0.15, top - 0.3, label, fontsize=9.5, family="monospace", va="center")
+    ax.text(
+        5,
+        1.1,
+        "inner() uses `rate`  ->  not Local  ->  found in Enclosing = 0.02",
+        ha="center",
+        fontsize=9.5,
+        weight="bold",
+    )
+    ax.text(
+        5,
+        0.55,
+        "Assigning to a name inside a function makes it Local (unless global/nonlocal).",
+        ha="center",
+        fontsize=8.5,
+        color=GREY,
+    )
+    save(fig, L03 / "legb_scope.png")
+
+
+def closure_factory() -> None:
+    fig, ax = new_canvas(10, 4.4)
+    ax.text(
+        5, 4.15, "A closure: the inner function remembers its environment", ha="center", fontsize=13
+    )
+    f = box(
+        ax,
+        2.0,
+        2.6,
+        3.6,
+        1.0,
+        "make_converter(rate)\n\ndef convert(amount): ...",
+        LIGHT["blue"],
+        BLUE,
+        fontsize=9,
+        mono=True,
+    )
+    k = box(
+        ax,
+        7.6,
+        3.2,
+        3.6,
+        0.75,
+        "usd_to_kes  (rate = 129.5)",
+        LIGHT["green"],
+        GREEN,
+        fontsize=9,
+        mono=True,
+    )
+    n = box(
+        ax,
+        7.6,
+        1.9,
+        3.6,
+        0.75,
+        "usd_to_ngn  (rate = 1540.0)",
+        LIGHT["orange"],
+        ORANGE,
+        fontsize=9,
+        mono=True,
+    )
+    arrow(ax, f["right"], k["left"], GREEN, "make_converter(129.5)", label_offset=(0, 0.45))
+    arrow(ax, f["right"], n["left"], ORANGE, "make_converter(1540.0)", label_offset=(0, -0.45))
+    ax.text(
+        6.9,
+        0.95,
+        "usd_to_kes(10) -> 1295.0      usd_to_ngn(10) -> 15400.0",
+        ha="center",
+        fontsize=9.5,
+        family="monospace",
+    )
+    ax.text(
+        5,
+        0.3,
+        "Each returned function carries its own `rate`, long after make_converter has returned.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L03 / "closure_factory.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -283,6 +463,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "if_elif_flow": if_elif_flow,
     "training_loop_flow": training_loop_flow,
     "loop_patterns": loop_patterns,
+    "parameter_kinds": parameter_kinds,
+    "legb_scope": legb_scope,
+    "closure_factory": closure_factory,
 }
 
 

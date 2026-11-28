@@ -7,3 +7,4 @@ Printable versions of every lesson, generated from `lesson.md` by
 |--------|--------|-----|
 | 01 Python Foundations | 01 Variables, data types and operators | [download](01-python-foundations--lesson-01-variables-and-types.pdf) |
 | 01 Python Foundations | 02 Control flow: conditions and loops | [download](01-python-foundations--lesson-02-control-flow.pdf) |
+| 01 Python Foundations | 03 Functions, scope and docstrings | [download](01-python-foundations--lesson-03-functions.pdf) |

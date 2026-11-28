@@ -9,6 +9,7 @@ Usage:
     python tools/build_notebooks.py              # build + execute all notebooks
     python tools/build_notebooks.py --no-execute # write notebooks without outputs
     python tools/build_notebooks.py --check      # execute only, do not write
+    python tools/build_notebooks.py --only lesson-03  # a single lesson
 """
 
 from __future__ import annotations
@@ -200,6 +201,96 @@ L02_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L03_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 03 — Functions, Scope and Docstrings\n\n"
+        "Interactive companion to `lesson.md`. Predict the output of each cell *before* "
+        "running it.",
+    ),
+    ("md", "## 1. Defaults and keyword arguments"),
+    (
+        "code",
+        "def mobile_money_fee(amount, rate=0.01, minimum=50.0):\n"
+        '    """Return a percentage fee with a minimum floor."""\n'
+        "    return max(amount * rate, minimum)\n\n"
+        "print(mobile_money_fee(10_000))\nprint(mobile_money_fee(1_000))\n"
+        "print(mobile_money_fee(10_000, rate=0.02))\nhelp(mobile_money_fee)",
+    ),
+    ("md", "## 2. `*args`, `**kwargs` and keyword-only parameters"),
+    (
+        "code",
+        "def describe(name, /, *readings, unit='mm', **metadata):\n"
+        "    avg = sum(readings) / len(readings) if readings else 0.0\n"
+        "    return f'{name}: mean {avg:.1f} {unit}, metadata={metadata}'\n\n"
+        "print(describe('Kisumu', 12.0, 30.5, 8.0, region='Nyanza'))\n"
+        "print(describe('Gulu', *[4.0, 6.0], **{'unit': 'inches'}))",
+    ),
+    ("md", "## 3. The mutable default trap — run this cell twice"),
+    (
+        "code",
+        "def buggy_append(value, readings=[]):\n    readings.append(value)\n"
+        "    return readings\n\nprint(buggy_append(1))\nprint(buggy_append(2))  # surprise!\n"
+        "print(buggy_append.__defaults__)  # the shared list lives here",
+    ),
+    ("md", "## 4. Scope: why does this fail?"),
+    (
+        "code",
+        "count = 0\n\ndef increment():\n    count += 1\n\ntry:\n    increment()\n"
+        "except UnboundLocalError as error:\n    print('UnboundLocalError:', error)",
+    ),
+    ("md", "## 5. Functions as values: an activation registry"),
+    (
+        "code",
+        "import math\n\nACTIVATIONS = {\n    'relu': lambda x: max(0.0, x),\n"
+        "    'sigmoid': lambda x: 1 / (1 + math.exp(-x)),\n    'tanh': math.tanh,\n}\n"
+        "for name, f in ACTIVATIONS.items():\n"
+        "    print(f'{name:>8}', [round(f(x), 3) for x in (-2, -0.5, 0, 0.5, 2)])",
+    ),
+    ("md", "## 6. Closures: threshold classifiers\n\nTry other thresholds."),
+    (
+        "code",
+        "def make_threshold_classifier(threshold):\n    def classify(p):\n"
+        "        return int(p >= threshold)\n    return classify\n\n"
+        "probabilities = [0.15, 0.35, 0.55, 0.92]\n"
+        "for t in (0.3, 0.5, 0.9):\n    clf = make_threshold_classifier(t)\n"
+        "    print(t, [clf(p) for p in probabilities])",
+    ),
+    ("md", "## 7. Composition: a tiny preprocessing pipeline"),
+    (
+        "code",
+        "steps = [str.strip, str.lower, lambda s: s.replace('!', '')]\n"
+        "text = '  Mvua ITANYESHA kesho!! '\nfor step in steps:\n    text = step(text)\n"
+        "print(repr(text))",
+    ),
+    ("md", "## 8. Docstring examples are tests"),
+    (
+        "code",
+        "import doctest\n\ndef compound_interest(principal, annual_rate, years):\n"
+        '    """Return the balance with annual compounding.\n\n'
+        "    >>> compound_interest(1000, 0.1, 2)\n    1210.0\n"
+        '    """\n'
+        "    return round(principal * (1 + annual_rate) ** years, 2)\n\n"
+        "doctest.run_docstring_examples(compound_interest, globals(), verbose=True)",
+    ),
+    ("md", "## 9. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "mobile_money_fee": lambda m: assert_(m.mobile_money_fee(10_000) == 100.0),\n'
+            '    "summary_stats": lambda m: assert_(m.summary_stats([2, 4, 9]) == (2, 9, 5.0)),\n'
+            '    "append_reading": lambda m: assert_(\n'
+            "        m.append_reading(1) == [1] and m.append_reading(2) == [2]\n"
+            "    ),\n"
+            '    "make_converter": lambda m: assert_(m.make_converter(129.5)(10) == 1295.0),\n'
+            '    "compose": lambda m: assert_(m.compose(str.upper, str.strip)(" ok ") == "OK"),\n'
+            '    "normalise": lambda m: assert_(m.normalise([10, 20, 30]) == [0.0, 0.5, 1.0]),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -209,6 +300,7 @@ ASSERT_HELPER = (
 NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-01-variables-and-types" / "notebook.ipynb": L01_CELLS,
     M01 / "lesson-02-control-flow" / "notebook.ipynb": L02_CELLS,
+    M01 / "lesson-03-functions" / "notebook.ipynb": L03_CELLS,
 }
 
 
@@ -241,9 +333,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-execute", action="store_true", help="skip execution")
     parser.add_argument("--check", action="store_true", help="execute without writing files")
+    parser.add_argument(
+        "--only",
+        metavar="TEXT",
+        help="only process notebooks whose path contains TEXT (e.g. lesson-03)",
+    )
     args = parser.parse_args()
 
     for path, cells in NOTEBOOKS.items():
+        if args.only and args.only not in str(path):
+            continue
         nb = make_notebook(cells)
         if not args.no_execute:
             execute(nb, path.parent)
