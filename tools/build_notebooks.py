@@ -291,6 +291,95 @@ L03_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L04_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 04 — Strings and Text Processing\n\n"
+        "Interactive companion to `lesson.md`. Edit the sample texts with messages in "
+        "languages you know.",
+    ),
+    ("md", "## 1. Indexing and slicing"),
+    (
+        "code",
+        "city = 'NAIROBI'\nprint(city[0], city[-1], city[2:5], city[::-1])\n"
+        "for i, ch in enumerate(city):\n    print(i, i - len(city), ch)",
+    ),
+    ("md", "## 2. `split()` vs `split(' ')`"),
+    (
+        "code",
+        "messy = '  maize   beans  sorghum '\nprint(messy.split())\nprint(messy.split(' '))",
+    ),
+    ("md", "## 3. Format specs — a training log"),
+    (
+        "code",
+        "history = [(1, 0.693147, 0.50), (5, 0.301, 0.871), (10, 0.12345, 0.9481)]\n"
+        "for epoch, loss, acc in history:\n"
+        "    print(f'epoch {epoch:3d} | loss {loss:.4f} | acc {acc:.2%}')\n"
+        "print(f'{1234567.891:,.2f}', f'{0.000123:.2e}', f'{7:03d}', f\"{'x':^7}|\")",
+    ),
+    ("md", "## 4. Characters, code points and bytes"),
+    (
+        "code",
+        "for ch in ['A', 'é', 'ŋ', '₦', 'ɛ', 'ሰ']:\n    data = ch.encode('utf-8')\n"
+        "    print(f'{ch!r:>5} U+{ord(ch):04X} {len(data)} byte(s) {data.hex(\" \")}')\n"
+        "print('mojibake:', 'é'.encode('utf-8').decode('latin-1'))",
+    ),
+    ("md", "## 5. Normalisation: two ways to write é"),
+    (
+        "code",
+        "import unicodedata\n\ncomposed, decomposed = '\\u00e9', 'e\\u0301'\n"
+        "print(composed, decomposed, composed == decomposed, len(composed), len(decomposed))\n"
+        "nfc = lambda s: unicodedata.normalize('NFC', s)\nprint(nfc(composed) == nfc(decomposed))\n"
+        "for ch in unicodedata.normalize('NFD', 'Ọ̀'):\n"
+        "    print(f'U+{ord(ch):04X}', unicodedata.name(ch))",
+    ),
+    ("md", "## 6. A cleaning pipeline that respects tone marks"),
+    (
+        "code",
+        "def clean(text):\n    text = unicodedata.normalize('NFC', text).casefold()\n"
+        "    text = ''.join(\n"
+        "        ch if ch.isalnum() or ch.isspace() or unicodedata.combining(ch) else ' '\n"
+        "        for ch in text\n    )\n    return ' '.join(text.split())\n\n"
+        "for sms in ['  Habari!! Mvua ITANYESHA kesho   ', 'Ẹ kú àárọ̀! Ọjà wà ní Òṣogbo.']:\n"
+        "    print(repr(clean(sms)))",
+    ),
+    ("md", "## 7. SMS cost: GSM-7 vs Unicode"),
+    (
+        "code",
+        "for text in ['Mvua kesho', 'Bei ni ₦500', 'a' * 161]:\n"
+        "    gsm = all(ord(ch) < 128 for ch in text)  # rough check; see exercises\n"
+        "    limit = 160 if gsm else 70\n"
+        '    print(f\'{len(text):4d} chars, {"GSM-7" if gsm else "UCS-2"}, \'\n'
+        "          f'single-SMS limit {limit}')",
+    ),
+    ("md", "## 8. Character trigrams for language identification"),
+    (
+        "code",
+        "def trigrams(text):\n    text = f' {clean(text)} '\n"
+        "    return {text[i:i + 3] for i in range(len(text) - 2)}\n\n"
+        "swahili = trigrams('habari ya asubuhi mvua itanyesha kesho')\n"
+        "english = trigrams('good morning it will rain tomorrow')\n"
+        "query = trigrams('mvua ya kesho')\n"
+        "print('overlap with Swahili:', len(query & swahili))\n"
+        "print('overlap with English:', len(query & english))",
+    ),
+    ("md", "## 9. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "clean_text": lambda m: assert_(m.clean_text("  Hi!! THERE ") == "hi there"),\n'
+            '    "strip_accents": lambda m: assert_(m.strip_accents("Òṣogbo") == "Osogbo"),\n'
+            '    "char_ngrams": lambda m: assert_(m.char_ngrams("habari", 3)[0] == "hab"),\n'
+            '    "normalise_phone": lambda m: assert_(\n'
+            '        m.normalise_phone("0712 345 678") == "+254712345678"\n'
+            "    ),\n"
+            '    "sms_segments": lambda m: assert_(m.sms_segments("₦" * 71) == 2),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -301,6 +390,7 @@ NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-01-variables-and-types" / "notebook.ipynb": L01_CELLS,
     M01 / "lesson-02-control-flow" / "notebook.ipynb": L02_CELLS,
     M01 / "lesson-03-functions" / "notebook.ipynb": L03_CELLS,
+    M01 / "lesson-04-strings" / "notebook.ipynb": L04_CELLS,
 }
 
 

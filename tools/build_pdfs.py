@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from pathlib import Path
 
 import matplotlib
@@ -89,6 +90,9 @@ STYLES = {
 
 
 def clean_text(text: str) -> str:
+    # ReportLab does no glyph shaping, so prefer precomposed characters (NFC): "ṣ" as
+    # one glyph renders far better than "s" followed by a combining dot below.
+    text = unicodedata.normalize("NFC", text)
     for old, new in REPLACEMENTS.items():
         text = text.replace(old, new)
     # Collapse runs of glyphs the font lacks (e.g. Ethiopic script) into one marker.

@@ -26,6 +26,7 @@ M01 = ROOT / "modules" / "01-python-foundations"
 L01 = M01 / "lesson-01-variables-and-types" / "diagrams"
 L02 = M01 / "lesson-02-control-flow" / "diagrams"
 L03 = M01 / "lesson-03-functions" / "diagrams"
+L04 = M01 / "lesson-04-strings" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -456,6 +457,123 @@ def closure_factory() -> None:
     save(fig, L03 / "closure_factory.png")
 
 
+# --------------------------------------------------------------------------- lesson 04
+def string_indexing() -> None:
+    fig, ax = new_canvas(10, 4.0)
+    word = "NAIROBI"
+    ax.text(5, 3.75, 'Indexing and slicing:  city = "NAIROBI"', ha="center", fontsize=13)
+    x0 = 1.5
+    for i, ch in enumerate(word):
+        x = x0 + i * 1.0
+        face = LIGHT["green"] if 2 <= i < 5 else LIGHT["blue"]
+        box(ax, x, 2.4, 0.9, 0.8, ch, face, BLUE, fontsize=14, mono=True, style="square,pad=0")
+        ax.text(x, 3.1, str(i), ha="center", fontsize=10, color=BLUE, family="monospace")
+        ax.text(
+            x, 1.7, str(i - len(word)), ha="center", fontsize=10, color=ORANGE, family="monospace"
+        )
+    ax.text(0.5, 3.1, "index", fontsize=9, color=BLUE, va="center")
+    ax.text(0.2, 1.7, "negative", fontsize=9, color=ORANGE, va="center")
+    ax.text(
+        5,
+        1.0,
+        'city[0] -> "N"    city[-1] -> "I"    city[2:5] -> "IRO" (stop excluded)',
+        ha="center",
+        fontsize=10,
+        family="monospace",
+    )
+    ax.text(
+        5,
+        0.45,
+        'city[::-1] -> "IBORIAN"    city[:3] -> "NAI"    city[4:] -> "OBI"',
+        ha="center",
+        fontsize=10,
+        family="monospace",
+        color=GREY,
+    )
+    save(fig, L04 / "string_indexing.png")
+
+
+def text_cleaning_pipeline() -> None:
+    fig, ax = new_canvas(11, 5.0)
+    ax.text(5.5, 4.75, "A text-cleaning pipeline for SMS data", ha="center", fontsize=13)
+    steps = [
+        ("raw SMS", '"  Habari!! Mvua ITANYESHA kesho   "'),
+        ("strip()", '"Habari!! Mvua ITANYESHA kesho"'),
+        ("casefold()", '"habari!! mvua itanyesha kesho"'),
+        ("remove punctuation", '"habari mvua itanyesha kesho"'),
+        ("split()", "['habari', 'mvua', 'itanyesha', 'kesho']"),
+    ]
+    y = 4.1
+    prev = None
+    colours = [
+        (LIGHT["red"], RED),
+        (LIGHT["blue"], BLUE),
+        (LIGHT["blue"], BLUE),
+        (LIGHT["blue"], BLUE),
+        (LIGHT["green"], GREEN),
+    ]
+    for (label, value), (face, edge) in zip(steps, colours, strict=True):
+        b = box(ax, 1.6, y, 2.4, 0.55, label, face, edge, fontsize=9.5)
+        ax.text(3.2, y, value, va="center", fontsize=9.5, family="monospace")
+        if prev is not None:
+            arrow(ax, prev["bottom"], b["top"])
+        prev = b
+        y -= 0.85
+    ax.text(
+        5.5,
+        0.15,
+        "Each step is a small pure function; compose them and test each one.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L04 / "text_cleaning_pipeline.png")
+
+
+def unicode_encoding() -> None:
+    fig, ax = new_canvas(10, 4.7)
+    ax.text(5, 4.45, "Text -> code points -> bytes (UTF-8)", ha="center", fontsize=13)
+    ax.text(1.3, 3.9, "character", ha="center", fontsize=10, weight="bold")
+    ax.text(4.2, 3.9, "code point", ha="center", fontsize=10, weight="bold")
+    ax.text(7.7, 3.9, "UTF-8 bytes", ha="center", fontsize=10, weight="bold")
+    rows = [
+        ("A", "Latin capital A"),
+        ("é", "e acute (Yoruba, French)"),
+        ("ŋ", "eng (Wolof, Dinka)"),
+        ("₦", "naira sign"),
+        ("ɛ", "open e (Twi, Ewe)"),
+    ]
+    y = 3.3
+    for ch, desc in rows:
+        data = ch.encode("utf-8")
+        box(ax, 1.3, y, 0.8, 0.45, ch, LIGHT["blue"], BLUE, fontsize=12)
+        ax.text(1.85, y, desc, fontsize=7.5, color=GREY, va="center")
+        box(ax, 4.6, y, 1.5, 0.45, f"U+{ord(ch):04X}", LIGHT["orange"], ORANGE, mono=True)
+        box(
+            ax,
+            7.7,
+            y,
+            2.6,
+            0.45,
+            " ".join(f"{b:02X}" for b in data),
+            LIGHT["green"],
+            GREEN,
+            mono=True,
+        )
+        ax.text(9.25, y, f"{len(data)} B", fontsize=8.5, va="center", color=GREY)
+        y -= 0.6
+    ax.text(
+        5,
+        0.15,
+        "len(text) counts characters; len(text.encode()) counts bytes "
+        "(this matters for SMS limits).",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L04 / "unicode_encoding.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -466,6 +584,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "parameter_kinds": parameter_kinds,
     "legb_scope": legb_scope,
     "closure_factory": closure_factory,
+    "string_indexing": string_indexing,
+    "text_cleaning_pipeline": text_cleaning_pipeline,
+    "unicode_encoding": unicode_encoding,
 }
 
 
