@@ -1,0 +1,32 @@
+# Module 01 — Python Foundations
+
+**Goal:** write small, correct, readable Python programs and understand *why* they
+behave the way they do. Everything in later modules (NumPy, pandas, PyTorch, LLM
+applications) is built on the ideas introduced here.
+
+## Prerequisites
+- A computer with Python 3.10+ installed (`python --version`).
+- A text editor (VS Code is recommended) and a terminal.
+- No prior programming experience is assumed.
+
+## Lessons
+
+| # | Lesson | Key ideas |
+|---|--------|-----------|
+| 01 | [Variables, data types and operators](lesson-01-variables-and-types/lesson.md) | names vs objects, `int`/`float`/`str`/`bool`/`None`, operators, conversion, `Decimal` for money |
+| 02 | [Control flow: conditions and loops](lesson-02-control-flow/lesson.md) | `if/elif/else`, truthiness, `for`, `while`, `range`, `break`/`continue`, loop patterns |
+| 03 | Functions, scope and docstrings | _planned_ |
+| 04 | Strings and text processing | _planned_ |
+| 05 | Lists and tuples | _planned_ |
+| 06 | Dictionaries and sets | _planned_ |
+| 07 | Errors and exceptions | _planned_ |
+| 08 | Files, paths, CSV and JSON | _planned_ |
+| 09 | Mini-project: mobile-money ledger CLI | _planned_ |
+
+## How to study each lesson
+1. Read `lesson.md` (or the PDF in `docs/pdf/`).
+2. Run `examples.py` and change things to see what happens.
+3. Open `notebook.ipynb` to experiment interactively.
+4. Implement the functions in `exercises.py`.
+5. Run `ACADEMY_TARGET=exercises pytest tests/<lesson test file>` until green.
+6. Only then compare with `solutions.py`.
