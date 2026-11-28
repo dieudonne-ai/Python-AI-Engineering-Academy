@@ -9,8 +9,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 |---|--------|--------|
 | 01 | Variables, data types and operators | ✅ |
 | 02 | Control flow: conditions and loops | ✅ |
-| 03 | Functions, scope and docstrings | ⬜ |
-| 04 | Strings and text processing | ⬜ |
+| 03 | Functions, scope and docstrings | ✅ |
+| 04 | Strings and text processing | ✅ |
 | 05 | Lists and tuples | ⬜ |
 | 06 | Dictionaries and sets | ⬜ |
 | 07 | Errors and exceptions | ⬜ |
