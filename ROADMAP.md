@@ -7,8 +7,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 ### Module 01 — Python Foundations 🚧
 | # | Lesson | Status |
 |---|--------|--------|
-| 01 | Variables, data types and operators | ⬜ |
-| 02 | Control flow: conditions and loops | ⬜ |
+| 01 | Variables, data types and operators | ✅ |
+| 02 | Control flow: conditions and loops | ✅ |
 | 03 | Functions, scope and docstrings | ⬜ |
 | 04 | Strings and text processing | ⬜ |
 | 05 | Lists and tuples | ⬜ |
@@ -79,3 +79,10 @@ packaging, documentation, CI/CD.
 - Multilingual customer-support assistant (RAG) ⬜
 - Market price forecasting and SMS alerting ⬜
 - Health triage assistant with safety guardrails ⬜
+
+## Next session
+- Module 01 · Lesson 03 — Functions, scope and docstrings (parameters, defaults,
+  `*args`/`**kwargs`, return values, LEGB scope, pure functions, docstrings and
+  doctests; use case: reusable feature-engineering helpers).
+- Module 01 · Lesson 04 — Strings and text processing (methods, slicing, Unicode,
+  normalisation; use case: cleaning SMS and multilingual text for NLP).
