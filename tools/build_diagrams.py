@@ -1,0 +1,302 @@
+"""Generate the explanatory PNG diagrams used by the lessons.
+
+Diagrams are produced from code (not drawn by hand) so they are reproducible,
+reviewable in pull requests and easy to restyle.
+
+Usage:
+    python tools/build_diagrams.py            # build every diagram
+    python tools/build_diagrams.py --list     # list diagram names
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Callable
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # headless backend: no display needed
+
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+M01 = ROOT / "modules" / "01-python-foundations"
+L01 = M01 / "lesson-01-variables-and-types" / "diagrams"
+L02 = M01 / "lesson-02-control-flow" / "diagrams"
+
+# A small, colour-blind-friendly palette.
+BLUE = "#3b6ea8"
+ORANGE = "#e08a2c"
+GREEN = "#3a9a5b"
+RED = "#c0504d"
+GREY = "#5b5b5b"
+LIGHT = {"blue": "#dbe7f5", "orange": "#fbe6cf", "green": "#d9efdf", "red": "#f4d9d8"}
+
+
+# --------------------------------------------------------------------------- helpers
+def new_canvas(width: float, height: float):
+    fig, ax = plt.subplots(figsize=(width, height), dpi=150)
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
+    ax.axis("off")
+    return fig, ax
+
+
+def box(ax, x, y, w, h, text, face, edge, fontsize=10, mono=False, style="round,pad=0.05"):
+    """Draw a rounded box centred at (x, y) and return its anchor points."""
+    patch = FancyBboxPatch(
+        (x - w / 2, y - h / 2), w, h, boxstyle=style, facecolor=face, edgecolor=edge, lw=1.6
+    )
+    ax.add_patch(patch)
+    ax.text(
+        x,
+        y,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize,
+        family="monospace" if mono else "sans-serif",
+        color="#1a1a1a",
+    )
+    return {
+        "top": (x, y + h / 2),
+        "bottom": (x, y - h / 2),
+        "left": (x - w / 2, y),
+        "right": (x + w / 2, y),
+    }
+
+
+def arrow(ax, start, end, color=GREY, label=None, rad=0.0, label_offset=(0.0, 0.0)):
+    ax.add_patch(
+        FancyArrowPatch(
+            start,
+            end,
+            arrowstyle="-|>",
+            mutation_scale=14,
+            color=color,
+            lw=1.5,
+            connectionstyle=f"arc3,rad={rad}",
+        )
+    )
+    if label:
+        mx = (start[0] + end[0]) / 2 + label_offset[0]
+        my = (start[1] + end[1]) / 2 + label_offset[1]
+        ax.text(mx, my, label, fontsize=9, color=color, ha="center", va="center")
+
+
+def save(fig, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print(f"wrote {path.relative_to(ROOT)}")
+
+
+# --------------------------------------------------------------------------- lesson 01
+def names_and_objects() -> None:
+    fig, ax = new_canvas(10, 4.2)
+    ax.text(5, 3.95, "Names are labels bound to objects", ha="center", fontsize=13, weight="bold")
+    # Step 1
+    ax.text(
+        2.5, 3.4, "balance = 1500\nsavings = balance", ha="center", fontsize=9, family="monospace"
+    )
+    n1 = box(ax, 1.4, 2.3, 1.5, 0.5, "balance", LIGHT["blue"], BLUE, mono=True)
+    n2 = box(ax, 1.4, 1.3, 1.5, 0.5, "savings", LIGHT["blue"], BLUE, mono=True)
+    o1 = box(ax, 3.8, 1.8, 1.6, 0.8, "int\n1500", LIGHT["orange"], ORANGE)
+    arrow(ax, n1["right"], o1["left"], BLUE)
+    arrow(ax, n2["right"], o1["left"], BLUE)
+    # Divider
+    ax.plot([5, 5], [0.4, 3.6], color="#cccccc", lw=1, ls="--")
+    # Step 2
+    ax.text(7.5, 3.4, "balance = balance + 200", ha="center", fontsize=9, family="monospace")
+    n3 = box(ax, 6.2, 2.3, 1.5, 0.5, "balance", LIGHT["blue"], BLUE, mono=True)
+    n4 = box(ax, 6.2, 1.3, 1.5, 0.5, "savings", LIGHT["blue"], BLUE, mono=True)
+    o2 = box(ax, 8.8, 2.5, 1.6, 0.7, "int\n1700 (new)", LIGHT["green"], GREEN)
+    o3 = box(ax, 8.8, 1.1, 1.6, 0.7, "int\n1500", LIGHT["orange"], ORANGE)
+    arrow(ax, n3["right"], o2["left"], BLUE)
+    arrow(ax, n4["right"], o3["left"], BLUE)
+    ax.text(
+        5,
+        0.15,
+        "Assignment never copies data: it (re)binds a name. Immutable ints create new objects.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L01 / "names_and_objects.png")
+
+
+def float_precision() -> None:
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8), dpi=150)
+    # Left: accumulating 0.1 ten thousand times drifts away from the exact value.
+    steps = list(range(1, 10_001))
+    total, errors = 0.0, []
+    for n in steps:
+        total += 0.1
+        errors.append(abs(total - n / 10))
+    left.plot(steps, errors, color=RED, lw=1.2)
+    left.set_title("Error when adding 0.1 repeatedly (float)", fontsize=10)
+    left.set_xlabel("number of additions")
+    left.set_ylabel("|float sum - exact|")
+    left.grid(alpha=0.3)
+    # Right: what 0.1 really is in binary floating point.
+    right.axis("off")
+    lines = [
+        ("0.1 + 0.2", "0.30000000000000004", RED),
+        ("0.1 + 0.2 == 0.3", "False", RED),
+        ("math.isclose(0.1 + 0.2, 0.3)", "True", GREEN),
+        ('Decimal("0.1") + Decimal("0.2")', "Decimal('0.3')", GREEN),
+        ("Decimal(0.1)", "0.1000000000000000055511...", ORANGE),
+    ]
+    right.set_title("Comparing and representing decimals", fontsize=10)
+    for i, (expr, result, colour) in enumerate(lines):
+        y = 0.85 - i * 0.18
+        right.text(0.0, y, expr, family="monospace", fontsize=9, transform=right.transAxes)
+        right.text(
+            1.0,
+            y,
+            result,
+            family="monospace",
+            fontsize=9,
+            color=colour,
+            ha="right",
+            transform=right.transAxes,
+        )
+    fig.tight_layout()
+    save(fig, L01 / "float_precision.png")
+
+
+def operator_precedence() -> None:
+    fig, ax = new_canvas(10, 4.8)
+    ax.text(5, 4.55, "Operator precedence (top binds tightest)", ha="center", fontsize=13)
+    levels = [
+        ("**", "power", "2 ** 3 ** 2 == 512 (right-assoc.)"),
+        ("-x  +x", "unary", "-2 ** 2 == -4"),
+        ("*  /  //  %", "multiplicative", "7 + 6 / 3 == 9.0"),
+        ("+  -", "additive", "(7 + 6) / 3 == 4.33..."),
+        ("<  <=  ==  !=  in  is", "comparison", "1 < x <= 10 (chained)"),
+        ("not", "logical NOT", "not a == b  ->  not (a == b)"),
+        ("and", "logical AND", "short-circuits"),
+        ("or", "logical OR", 'name or "Anonymous"'),
+    ]
+    for i, (ops, name, example) in enumerate(levels):
+        y = 4.0 - i * 0.5
+        colour = plt.cm.Blues(0.55 - i * 0.05)  # lighter = binds less tightly
+        box(ax, 2.0, y, 3.0, 0.4, ops, colour, BLUE, mono=True, fontsize=9)
+        ax.text(3.8, y, name, va="center", fontsize=9)
+        ax.text(6.0, y, example, va="center", fontsize=9, family="monospace", color=GREY)
+    save(fig, L01 / "operator_precedence.png")
+
+
+# --------------------------------------------------------------------------- lesson 02
+def if_elif_flow() -> None:
+    fig, ax = new_canvas(10, 5.4)
+    ax.text(5, 5.15, "if / elif / else: the first true branch wins", ha="center", fontsize=13)
+    start = box(ax, 5, 4.5, 3.4, 0.5, "loan_decision(score, income)", LIGHT["blue"], BLUE)
+    c1 = box(ax, 5, 3.5, 4.6, 0.6, "score >= 700 and income >= 50 000 ?", LIGHT["orange"], ORANGE)
+    c2 = box(ax, 5, 2.2, 3.0, 0.6, "score >= 600 ?", LIGHT["orange"], ORANGE)
+    a1 = box(ax, 8.7, 3.5, 1.8, 0.5, '"approve"', LIGHT["green"], GREEN, mono=True)
+    a2 = box(ax, 8.7, 2.2, 1.8, 0.5, '"review"', LIGHT["green"], GREEN, mono=True)
+    a3 = box(ax, 5, 0.9, 1.8, 0.5, '"decline"', LIGHT["red"], RED, mono=True)
+    arrow(ax, start["bottom"], c1["top"])
+    arrow(ax, c1["right"], a1["left"], GREEN, "True", label_offset=(0, 0.15))
+    arrow(ax, c1["bottom"], c2["top"], RED, "False", label_offset=(0.35, 0))
+    arrow(ax, c2["right"], a2["left"], GREEN, "True", label_offset=(0, 0.15))
+    arrow(ax, c2["bottom"], a3["top"], RED, "False (else)", label_offset=(0.6, 0))
+    ax.text(0.3, 0.3, "Conditions are checked top to bottom.", fontsize=9, color=GREY)
+    save(fig, L02 / "if_elif_flow.png")
+
+
+def training_loop_flow() -> None:
+    fig, ax = new_canvas(10, 5.2)
+    ax.text(5, 4.95, "Control flow inside a model training loop", ha="center", fontsize=13)
+    e = box(ax, 2.0, 4.1, 3.2, 0.55, "for epoch in range(n_epochs):", LIGHT["blue"], BLUE)
+    b = box(ax, 2.0, 3.0, 3.2, 0.55, "for batch in loader:", LIGHT["blue"], BLUE, mono=True)
+    s = box(ax, 2.0, 1.9, 3.2, 0.55, "forward, loss, backward, step", "#eeeeee", GREY)
+    v = box(ax, 6.4, 3.0, 3.0, 0.55, "val_loss = evaluate()", "#eeeeee", GREY, mono=True)
+    c = box(ax, 6.4, 1.9, 3.0, 0.6, "val_loss < best ?", LIGHT["orange"], ORANGE)
+    sv = box(ax, 8.9, 1.0, 1.9, 0.5, "save checkpoint", LIGHT["green"], GREEN)
+    p = box(ax, 5.2, 0.8, 2.6, 0.6, "patience exceeded ?", LIGHT["orange"], ORANGE)
+    stop = box(ax, 2.0, 0.6, 1.6, 0.5, "break", LIGHT["red"], RED, mono=True)
+    arrow(ax, e["bottom"], b["top"])
+    arrow(ax, b["bottom"], s["top"])
+    arrow(ax, s["left"], b["left"], GREY, "next batch", rad=-0.8, label_offset=(-0.75, 0))
+    arrow(ax, b["right"], v["left"], GREY, "batches done", label_offset=(0, 0.15))
+    arrow(ax, v["bottom"], c["top"])
+    arrow(ax, c["right"], sv["top"], GREEN, "yes", label_offset=(0.2, 0.1))
+    arrow(ax, c["bottom"], p["top"], RED, "no", label_offset=(0.2, 0))
+    arrow(ax, p["left"], stop["right"], RED, "yes", label_offset=(0, 0.15))
+    # "next epoch" path routed around the right edge so it crosses no boxes.
+    route = [p["bottom"], (5.2, 0.2), (9.95, 0.2), (9.95, 4.1)]
+    ax.plot([pt[0] for pt in route], [pt[1] for pt in route], color=GREY, lw=1.5)
+    arrow(ax, (9.95, 4.1), e["right"], GREY)
+    ax.text(7.6, 0.33, "no: next epoch", fontsize=9, color=GREY, ha="center")
+    arrow(ax, sv["left"], p["right"], GREEN)
+    save(fig, L02 / "training_loop_flow.png")
+
+
+def loop_patterns() -> None:
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), dpi=150)
+    # Accumulator: running total of daily sales.
+    sales = [120, 80, 150, 60, 200, 90, 170]
+    running, total = [], 0
+    for amount in sales:
+        total += amount
+        running.append(total)
+    axes[0].bar(range(1, 8), sales, color=LIGHT["blue"], edgecolor=BLUE, label="daily sales")
+    axes[0].plot(range(1, 8), running, color=ORANGE, marker="o", label="total += x")
+    axes[0].set_title("Accumulator", fontsize=10)
+    axes[0].set_xlabel("day")
+    axes[0].legend(fontsize=8)
+    # Min tracker: best validation loss so far.
+    losses = [0.92, 0.71, 0.65, 0.66, 0.60, 0.63, 0.64, 0.66]
+    best, best_so_far = float("inf"), []
+    for loss in losses:
+        best = min(best, loss)
+        best_so_far.append(best)
+    axes[1].plot(losses, color=GREY, marker="o", label="val loss")
+    axes[1].step(range(len(losses)), best_so_far, where="post", color=GREEN, label="best so far")
+    axes[1].set_title("Min tracker / early stopping", fontsize=10)
+    axes[1].set_xlabel("epoch")
+    axes[1].legend(fontsize=8)
+    # Convergence: Newton's method for sqrt(2).
+    guess, guesses = 2.0, [2.0]
+    for _ in range(5):
+        guess = 0.5 * (guess + 2 / guess)
+        guesses.append(guess)
+    errors = [abs(g - 2**0.5) + 1e-17 for g in guesses]
+    axes[2].semilogy(errors, color=RED, marker="o")
+    axes[2].set_title("Convergence loop (Newton sqrt 2)", fontsize=10)
+    axes[2].set_xlabel("iteration")
+    axes[2].set_ylabel("|error| (log scale)")
+    for axis in axes:
+        axis.grid(alpha=0.3)
+    fig.tight_layout()
+    save(fig, L02 / "loop_patterns.png")
+
+
+DIAGRAMS: dict[str, Callable[[], None]] = {
+    "names_and_objects": names_and_objects,
+    "float_precision": float_precision,
+    "operator_precedence": operator_precedence,
+    "if_elif_flow": if_elif_flow,
+    "training_loop_flow": training_loop_flow,
+    "loop_patterns": loop_patterns,
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="diagram names to build (default: all)")
+    parser.add_argument("--list", action="store_true", help="list available diagrams")
+    args = parser.parse_args()
+    if args.list:
+        print("\n".join(DIAGRAMS))
+        return
+    for name in args.names or DIAGRAMS:
+        DIAGRAMS[name]()
+
+
+if __name__ == "__main__":
+    main()
