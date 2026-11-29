@@ -8,11 +8,14 @@ lesson's logic:
   signatures, as ``solutions.py`` (so the tests a learner runs match the stubs);
 - every public solution function has a docstring;
 - every exercise file still contains at least one unimplemented stub, so a
-  solution is never shipped to learners by accident.
+  solution is never shipped to learners by accident;
+- the docstring examples a learner reads in ``exercises.py`` (their specification)
+  agree with the reference solutions, so the two files cannot drift apart.
 """
 
 from __future__ import annotations
 
+import doctest
 import inspect
 import os
 import subprocess
@@ -80,3 +83,23 @@ def test_solution_functions_have_docstrings(lesson):
 def test_exercises_contain_stubs(lesson):
     source = (lesson / "exercises.py").read_text(encoding="utf-8")
     assert "raise NotImplementedError" in source
+
+
+@pytest.mark.parametrize("lesson", LESSON_DIRS, ids=lambda p: p.name)
+def test_exercise_examples_hold_for_solutions(lesson, monkeypatch):
+    """Run every ``>>>`` example from the exercise stubs against the solutions."""
+    monkeypatch.chdir(lesson)  # examples may refer to files relative to the lesson
+    exercises = _load(lesson, "exercises.py")
+    solutions = _load(lesson, "solutions.py")
+    parser = doctest.DocTestParser()
+    runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS)
+    report: list[str] = []
+    for name in _public_functions(exercises):
+        docstring = inspect.getdoc(getattr(exercises, name)) or ""
+        if ">>>" not in docstring:
+            continue
+        # A fresh copy of the solutions' namespace for each function, as doctest does.
+        test = parser.get_doctest(docstring, dict(vars(solutions)), name, str(lesson), 0)
+        runner.run(test, out=report.append)
+    result = runner.summarize(verbose=False)
+    assert result.failed == 0, "exercise examples disagree with solutions.py:\n" + "".join(report)

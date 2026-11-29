@@ -6,13 +6,15 @@ rules), so a compact converter built on ReportLab is enough and keeps the toolch
 pure Python — no LaTeX or browser required.
 
 Usage:
-    python tools/build_pdfs.py
+    python tools/build_pdfs.py                  # rebuild every handout
+    python tools/build_pdfs.py --only lesson-08 # only lessons whose path contains TEXT
 Output:
     docs/pdf/<module>--<lesson>.pdf
 """
 
 from __future__ import annotations
 
+import argparse
 import html
 import re
 import unicodedata
@@ -293,8 +295,19 @@ def build_pdf(lesson_md: Path) -> Path:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Render lesson.md files into PDF handouts.")
+    parser.add_argument(
+        "--only",
+        metavar="TEXT",
+        help="only build lessons whose path contains TEXT (avoids rewriting unchanged PDFs)",
+    )
+    args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for lesson_md in sorted((ROOT / "modules").glob("*/lesson-*/lesson.md")):
+    lessons = sorted((ROOT / "modules").glob("*/lesson-*/lesson.md"))
+    selected = [md for md in lessons if not args.only or args.only in md.as_posix()]
+    if not selected:
+        parser.error(f"no lesson matches {args.only!r}")
+    for lesson_md in selected:
         out = build_pdf(lesson_md)
         print(f"wrote {out.relative_to(ROOT)}")
 
