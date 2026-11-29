@@ -130,12 +130,14 @@ def inline(text: str) -> str:
 
 
 def split_row(line: str) -> list[str]:
-    """Split a Markdown table row, respecting `code spans` that contain pipes."""
+    """Split a Markdown table row, respecting `code spans` and escaped pipes (``\\|``)."""
     cells, current, in_code = [], "", False
     for ch in line.strip().strip("|"):
         if ch == "`":
             in_code = not in_code
-        if ch == "|" and not in_code:
+        if ch == "|" and current.endswith("\\"):
+            current = current[:-1] + ch  # GitHub-style escaped pipe: keep a literal "|"
+        elif ch == "|" and not in_code:
             cells.append(current.strip())
             current = ""
         else:

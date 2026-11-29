@@ -37,3 +37,9 @@ def test_inline_markdown_conversion():
 def test_table_row_split_respects_code_pipes():
     build_pdfs = _load_build_pdfs()
     assert build_pdfs.split_row("| `a | b` | c |") == ["`a | b`", "c"]
+
+
+def test_table_row_split_unescapes_pipes():
+    build_pdfs = _load_build_pdfs()
+    assert build_pdfs.split_row(r"| `a \| b` | union |") == ["`a | b`", "union"]
+    assert build_pdfs.split_row(r"| x \| y | z |") == ["x | y", "z"]
