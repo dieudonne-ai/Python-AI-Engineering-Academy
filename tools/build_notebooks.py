@@ -658,6 +658,106 @@ L07_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L08_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 08 — Files, Paths, CSV and JSON\n\n"
+        "Interactive companion to `lesson.md`. Every cell works inside a temporary folder, "
+        "so you can experiment freely without cluttering the project.",
+    ),
+    (
+        "code",
+        "import csv\nimport json\nimport tempfile\nfrom pathlib import Path\n\n"
+        "workdir = Path(tempfile.mkdtemp())\nprint('working in a temporary folder:', workdir.name)",
+    ),
+    ("md", "## 1. Paths are objects"),
+    (
+        "code",
+        "report = workdir / 'reports' / '2024' / 'maize_prices.final.csv'\n"
+        "print('name  :', report.name)\nprint('stem  :', report.stem)\n"
+        "print('suffix:', report.suffix, report.suffixes)\n"
+        "print('parent:', report.parent.relative_to(workdir).as_posix())\n"
+        "print('json  :', report.with_suffix('.json').name)\n"
+        "report.parent.mkdir(parents=True, exist_ok=True)\n"
+        "print('created:', report.parent.is_dir())",
+    ),
+    ("md", "## 2. Text files: modes and UTF-8"),
+    (
+        "code",
+        "sms = workdir / 'sms.txt'\n"
+        "with open(sms, 'w', encoding='utf-8') as f:\n"
+        "    f.write('Bei ya mahindi leo ni 42\\n')\n    f.write('ሰላም — ዋጋ 30 ብር\\n')\n"
+        "with open(sms, 'a', encoding='utf-8') as f:\n    f.write('mwisho\\n')\n"
+        "with open(sms, encoding='utf-8') as f:\n    for number, line in enumerate(f, start=1):\n"
+        "        print(number, line.rstrip())\n"
+        "print(sms.stat().st_size, 'bytes on disk')",
+    ),
+    (
+        "code",
+        "# What happens when the wrong encoding is used to READ a UTF-8 file?\n"
+        "print(sms.read_bytes().decode('latin-1').splitlines()[1])",
+    ),
+    ("md", "## 3. CSV: never split on commas yourself"),
+    (
+        "code",
+        "prices = workdir / 'prices.csv'\n"
+        "rows = [\n    {'market': 'Kisumu', 'crop': 'maize', 'price': 42},\n"
+        "    {'market': 'Nakuru', 'crop': 'beans, red', 'price': 110},\n]\n"
+        "with open(prices, 'w', encoding='utf-8', newline='') as f:\n"
+        "    writer = csv.DictWriter(f, fieldnames=['market', 'crop', 'price'])\n"
+        "    writer.writeheader()\n    writer.writerows(rows)\n"
+        "text = prices.read_text(encoding='utf-8')\nprint(text)\n"
+        "print('naive split:', text.splitlines()[2].split(','))\n"
+        "with open(prices, encoding='utf-8', newline='') as f:\n"
+        "    print('DictReader :', list(csv.DictReader(f))[1])",
+    ),
+    ("md", "## 4. JSON round trips — what survives?"),
+    (
+        "code",
+        "data = {'labels': ('ok', 'fraud'), 1: 'one', 'note': 'ሰላም', 'owner': None}\n"
+        "text = json.dumps(data, ensure_ascii=False)\nprint(text)\n"
+        "back = json.loads(text)\nprint(back)\nprint('equal after round trip?', back == data)",
+    ),
+    (
+        "code",
+        "try:\n    json.loads('{\"threshold\": 0.8,}')\n"
+        "except json.JSONDecodeError as error:\n"
+        "    print(f'{error.msg} (line {error.lineno}, column {error.colno})')",
+    ),
+    ("md", "## 5. JSON Lines: an append-only prediction log"),
+    (
+        "code",
+        "log = workdir / 'predictions.jsonl'\n"
+        "for tx, label, score in [('QK1', 'ok', 0.03), ('QK2', 'fraud', 0.97)]:\n"
+        "    with open(log, 'a', encoding='utf-8') as f:\n"
+        "        f.write(json.dumps({'tx': tx, 'label': label, 'score': score}) + '\\n')\n"
+        "print(log.read_text(encoding='utf-8'))\n"
+        "with open(log, encoding='utf-8') as f:\n"
+        "    print([json.loads(line)['tx'] for line in f if json.loads(line)['score'] > 0.5])",
+    ),
+    ("md", "## 6. Fingerprints: one changed byte, a completely different hash"),
+    (
+        "code",
+        "import hashlib\n\n"
+        "for content in [b'market,price\\nKisumu,42\\n', b'market,price\\nKisumu,43\\n']:\n"
+        "    print(hashlib.sha256(content).hexdigest()[:32])",
+    ),
+    ("md", "## 7. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "write/read lines": lambda m: assert_(\n'
+            '        m.write_lines(workdir / "t.txt", ["a", "", "b"]) == 3\n'
+            '        and m.read_lines(workdir / "t.txt") == ["a", "b"]\n'
+            "    ),\n"
+            '    "load_json": lambda m: assert_(m.load_json(workdir / "no.json", {}) == {}),\n'
+            '    "find_files": lambda m: assert_(m.find_files(workdir, "csv") == ["prices.csv"]),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -672,6 +772,7 @@ NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-05-lists-and-tuples" / "notebook.ipynb": L05_CELLS,
     M01 / "lesson-06-dicts-and-sets" / "notebook.ipynb": L06_CELLS,
     M01 / "lesson-07-errors-and-exceptions" / "notebook.ipynb": L07_CELLS,
+    M01 / "lesson-08-files-csv-json" / "notebook.ipynb": L08_CELLS,
 }
 
 

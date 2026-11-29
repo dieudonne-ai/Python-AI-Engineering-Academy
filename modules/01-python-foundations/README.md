@@ -20,7 +20,7 @@ applications) is built on the ideas introduced here.
 | 05 | [Lists and tuples](lesson-05-lists-and-tuples/lesson.md) | slicing, mutation vs new objects, aliasing and copies, unpacking, key functions, stable sort, Big-O, sliding windows, batching, chronological splits |
 | 06 | [Dictionaries and sets](lesson-06-dicts-and-sets/lesson.md) | `get`/`setdefault`, insertion order, hashing and hashable keys, counting/grouping/inverting, set algebra, O(1) membership, vocabularies, encoding, bag-of-words |
 | 07 | [Errors and exceptions](lesson-07-errors-and-exceptions/lesson.md) | tracebacks, the exception hierarchy, `try`/`except`/`else`/`finally`, LBYL vs EAFP, custom exceptions, `raise ... from`, quarantining bad records, collecting validation errors, retry with backoff, fail-fast config |
-| 08 | Files, paths, CSV and JSON | _planned_ |
+| 08 | [Files, paths, CSV and JSON](lesson-08-files-csv-json/lesson.md) | `pathlib`, file modes, `with`, UTF-8, streaming lines, `csv.DictReader`/`DictWriter` and quoting, JSON round trips, JSON Lines logs, atomic writes, `rglob`, SHA-256 data fingerprints |
 | 09 | Mini-project: mobile-money ledger CLI | _planned_ |
 
 ## How to study each lesson

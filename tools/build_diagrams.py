@@ -30,6 +30,7 @@ L04 = M01 / "lesson-04-strings" / "diagrams"
 L05 = M01 / "lesson-05-lists-and-tuples" / "diagrams"
 L06 = M01 / "lesson-06-dicts-and-sets" / "diagrams"
 L07 = M01 / "lesson-07-errors-and-exceptions" / "diagrams"
+L08 = M01 / "lesson-08-files-csv-json" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -1131,6 +1132,208 @@ def error_quarantine() -> None:
     save(fig, L07 / "error_quarantine.png")
 
 
+# --------------------------------------------------------------------------- lesson 08
+def path_anatomy() -> None:
+    fig, ax = new_canvas(11, 4.4)
+    ax.text(5.5, 4.2, "The anatomy of a pathlib.Path", ha="center", fontsize=13)
+    parts = [
+        ("data/reports/2024/", LIGHT["blue"], BLUE),
+        ("maize_prices.final", LIGHT["green"], GREEN),
+        (".csv", LIGHT["orange"], ORANGE),
+    ]
+    char_w = 0.205  # width of one monospace character at fontsize 14 (in data units)
+    x = 0.9
+    spans = []
+    for text, face, edge in parts:
+        w = len(text) * char_w
+        ax.add_patch(
+            FancyBboxPatch(
+                (x, 2.45),
+                w,
+                0.62,
+                boxstyle="round,pad=0.02",
+                facecolor=face,
+                edgecolor=edge,
+                lw=1.4,
+            )
+        )
+        ax.text(x + w / 2, 2.76, text, ha="center", va="center", fontsize=14, family="monospace")
+        spans.append((x, x + w))
+        x += w + 0.06
+
+    def brace(x0, x1, y, label, color, below=True):
+        dy = -0.18 if below else 0.18
+        ax.plot([x0, x0, x1, x1], [y, y + dy, y + dy, y], color=color, lw=1.4)
+        ax.text(
+            (x0 + x1) / 2,
+            y + dy * 2.2,
+            label,
+            ha="center",
+            va="top" if below else "bottom",
+            fontsize=9.5,
+            family="monospace",
+            color=color,
+        )
+
+    (p0, p1), (s0, s1), (x0, x1) = spans
+    brace(p0, p1, 2.35, "path.parent", BLUE)
+    brace(s0, s1, 2.35, "path.stem", GREEN)
+    brace(x0, x1, 2.35, "path.suffix", ORANGE)
+    brace(s0, x1, 3.17, "path.name", GREY, below=False)
+    ax.text(
+        5.5,
+        1.0,
+        'Path("data") / "reports" / "2024" / "maize_prices.final.csv"\n'
+        'path.with_suffix(".json")  ->  data/reports/2024/maize_prices.final.json',
+        ha="center",
+        va="center",
+        fontsize=9.5,
+        family="monospace",
+    )
+    ax.text(
+        5.5,
+        0.2,
+        "The / operator joins parts with the right separator for Windows, macOS and Linux.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L08 / "path_anatomy.png")
+
+
+def file_formats() -> None:
+    fig, ax = new_canvas(12, 4.6)
+    ax.text(6, 4.35, "The same records in three formats", ha="center", fontsize=13)
+    panels = [
+        (
+            "CSV",
+            'market,crop,price\nKisumu,maize,42\nNakuru,"beans, red",110',
+            "flat table, every value a string;\nquotes protect commas",
+            LIGHT["blue"],
+            BLUE,
+        ),
+        (
+            "JSON",
+            '[\n  {"market": "Kisumu",\n   "crop": "maize",\n   "price": 42},\n'
+            '  {"market": "Nakuru",\n   "crop": "beans, red",\n   "price": 110}\n]',
+            "one nested value; typed;\nrewrite the whole file to add",
+            LIGHT["orange"],
+            ORANGE,
+        ),
+        (
+            "JSON Lines",
+            '{"market": "Kisumu", ...}\n{"market": "Nakuru", ...}\n\n+ append a new line\n'
+            "  for each new record",
+            "one JSON record per line;\nappend + stream like CSV",
+            LIGHT["green"],
+            GREEN,
+        ),
+    ]
+    for i, (title, body, caption, face, edge) in enumerate(panels):
+        cx = 2.0 + i * 4.0
+        ax.text(cx, 3.85, title, ha="center", fontsize=11, weight="bold")
+        patch = FancyBboxPatch(
+            (cx - 1.8, 1.55),
+            3.6,
+            2.0,
+            boxstyle="round,pad=0.05",
+            facecolor=face,
+            edgecolor=edge,
+            lw=1.5,
+        )
+        ax.add_patch(patch)
+        ax.text(cx - 1.65, 3.45, body, ha="left", va="top", fontsize=8.3, family="monospace")
+        ax.text(cx, 1.05, caption, ha="center", va="center", fontsize=8.8, color=GREY)
+    save(fig, L08 / "file_formats.png")
+
+
+def atomic_write() -> None:
+    fig, ax = new_canvas(11.5, 4.9)
+    ax.text(5.75, 4.65, "Overwriting in place versus an atomic write", ha="center", fontsize=13)
+    # Row 1: unsafe.
+    ax.text(0.15, 3.75, 'open(path, "w")', fontsize=9.5, family="monospace", color=RED)
+    unsafe = [
+        ('state.json\n{"balance": 1500}', LIGHT["green"], GREEN),
+        ("state.json\n(erased: 0 bytes)", LIGHT["red"], RED),
+        ('state.json\n{"bala', LIGHT["red"], RED),
+    ]
+    xs = [2.6, 5.75, 8.9]
+    prev = None
+    for (text, face, edge), x in zip(unsafe, xs, strict=True):
+        b = box(ax, x, 3.3, 2.5, 0.7, text, face, edge, mono=True, fontsize=8.8)
+        if prev:
+            arrow(ax, prev["right"], b["left"], RED)
+        prev = b
+    ax.text(5.75, 2.75, "power cut here", fontsize=8.5, color=RED, ha="center")
+    ax.text(10.4, 3.3, "corrupt!", fontsize=10, color=RED, va="center", weight="bold")
+    # Row 2: atomic.
+    ax.text(0.15, 2.15, "atomic write", fontsize=9.5, family="monospace", color=GREEN)
+    old = box(
+        ax,
+        2.6,
+        1.0,
+        2.5,
+        0.7,
+        'state.json\n{"balance": 1500}',
+        LIGHT["green"],
+        GREEN,
+        mono=True,
+        fontsize=8.8,
+    )
+    tmp = box(
+        ax,
+        5.75,
+        1.7,
+        2.5,
+        0.7,
+        '.state.json.tmp\n{"balance": 1350}',
+        LIGHT["orange"],
+        ORANGE,
+        mono=True,
+        fontsize=8.8,
+    )
+    new = box(
+        ax,
+        8.9,
+        1.0,
+        2.5,
+        0.7,
+        'state.json\n{"balance": 1350}',
+        LIGHT["green"],
+        GREEN,
+        mono=True,
+        fontsize=8.8,
+    )
+    arrow(
+        ax,
+        old["top"],
+        tmp["left"],
+        ORANGE,
+        "1. write + fsync\n   a temp file",
+        label_offset=(-1.0, 0.35),
+    )
+    arrow(ax, tmp["right"], (8.9, 1.36), GREEN, "2. os.replace", label_offset=(0.55, 0.2))
+    arrow(ax, old["right"], new["left"], GREY)
+    ax.text(
+        5.75,
+        0.78,
+        "old file untouched until the swap",
+        fontsize=8.5,
+        color=GREY,
+        ha="center",
+        va="center",
+    )
+    ax.text(
+        5.75,
+        0.15,
+        "Readers see the complete old file or the complete new one, never a mixture.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L08 / "atomic_write.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -1153,6 +1356,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "exception_hierarchy": exception_hierarchy,
     "try_flow": try_flow,
     "error_quarantine": error_quarantine,
+    "path_anatomy": path_anatomy,
+    "file_formats": file_formats,
+    "atomic_write": atomic_write,
 }
 
 

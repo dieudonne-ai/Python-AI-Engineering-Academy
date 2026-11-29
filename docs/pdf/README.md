@@ -12,3 +12,4 @@ Printable versions of every lesson, generated from `lesson.md` by
 | 01 Python Foundations | 05 Lists and tuples | [download](01-python-foundations--lesson-05-lists-and-tuples.pdf) |
 | 01 Python Foundations | 06 Dictionaries and sets | [download](01-python-foundations--lesson-06-dicts-and-sets.pdf) |
 | 01 Python Foundations | 07 Errors and exceptions | [download](01-python-foundations--lesson-07-errors-and-exceptions.pdf) |
+| 01 Python Foundations | 08 Files, paths, CSV and JSON | [download](01-python-foundations--lesson-08-files-csv-json.pdf) |
