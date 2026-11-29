@@ -17,7 +17,7 @@ applications) is built on the ideas introduced here.
 | 02 | [Control flow: conditions and loops](lesson-02-control-flow/lesson.md) | `if/elif/else`, truthiness, `for`, `while`, `range`, `break`/`continue`, loop patterns |
 | 03 | [Functions, scope and docstrings](lesson-03-functions/lesson.md) | parameters, `*args`/`**kwargs`, keyword-only, mutable defaults, LEGB, closures, registries, pure functions, docstrings |
 | 04 | [Strings and text processing](lesson-04-strings/lesson.md) | slicing, methods, f-string format specs, Unicode/UTF-8, NFC, SMS cleaning pipelines, n-grams |
-| 05 | Lists and tuples | _planned_ |
+| 05 | [Lists and tuples](lesson-05-lists-and-tuples/lesson.md) | slicing, mutation vs new objects, aliasing and copies, unpacking, key functions, stable sort, Big-O, sliding windows, batching, chronological splits |
 | 06 | Dictionaries and sets | _planned_ |
 | 07 | Errors and exceptions | _planned_ |
 | 08 | Files, paths, CSV and JSON | _planned_ |

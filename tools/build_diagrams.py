@@ -27,6 +27,7 @@ L01 = M01 / "lesson-01-variables-and-types" / "diagrams"
 L02 = M01 / "lesson-02-control-flow" / "diagrams"
 L03 = M01 / "lesson-03-functions" / "diagrams"
 L04 = M01 / "lesson-04-strings" / "diagrams"
+L05 = M01 / "lesson-05-lists-and-tuples" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -574,6 +575,202 @@ def unicode_encoding() -> None:
     save(fig, L04 / "unicode_encoding.png")
 
 
+# --------------------------------------------------------------------------- lesson 05
+def sliding_window() -> None:
+    fig, ax = new_canvas(10, 4.4)
+    ax.text(5, 4.15, "A sliding window: prices[i : i + 3]", ha="center", fontsize=13)
+    prices = [100, 102, 104, 103, 107, 111, 109]
+    window = 3
+    x0, cell = 1.15, 1.1
+    for i, price in enumerate(prices):
+        x = x0 + i * cell
+        ax.text(x, 3.55, str(i), ha="center", fontsize=8.5, color=GREY, family="monospace")
+        box(ax, x, 3.05, 0.95, 0.55, str(price), LIGHT["blue"], BLUE, mono=True)
+    colours = [(LIGHT["orange"], ORANGE), (LIGHT["green"], GREEN), (LIGHT["red"], RED)]
+    for row, i in enumerate([0, 1, 2]):
+        face, edge = colours[row]
+        y = 2.25 - row * 0.62
+        left = x0 + i * cell - 0.5
+        width = window * cell - 0.1
+        ax.add_patch(
+            FancyBboxPatch(
+                (left, y - 0.2),
+                width,
+                0.4,
+                boxstyle="round,pad=0.02",
+                facecolor=face,
+                edgecolor=edge,
+                lw=1.4,
+            )
+        )
+        values = prices[i : i + window]
+        mean = round(sum(values) / window, 2)
+        ax.text(
+            left + width / 2,
+            y,
+            f"prices[{i}:{i + window}] = {values}",
+            ha="center",
+            va="center",
+            fontsize=8.5,
+            family="monospace",
+        )
+        ax.text(left + width + 0.2, y, f"mean = {mean}", va="center", fontsize=9, color=edge)
+    ax.text(
+        5,
+        0.55,
+        "... slide one step at a time until the window reaches the end.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    ax.text(
+        5,
+        0.15,
+        "Running sum: add the value entering, subtract the value leaving -> O(n).",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L05 / "sliding_window.png")
+
+
+def list_aliasing() -> None:
+    fig, ax = new_canvas(11, 4.6)
+    ax.text(5.5, 4.35, "Alias vs shallow copy vs deep copy", ha="center", fontsize=13)
+    panels = [
+        (1.85, "b = a", "alias: same outer list"),
+        (5.5, "b = a.copy()", "shallow: new outer, shared inner"),
+        (9.15, "b = copy.deepcopy(a)", "deep: everything copied"),
+    ]
+    for cx, code, caption in panels:
+        ax.text(cx, 3.85, code, ha="center", fontsize=10, family="monospace")
+        ax.text(cx, 0.2, caption, ha="center", fontsize=9, color=GREY)
+    for x in (3.7, 7.3):
+        ax.plot([x, x], [0.5, 3.9], color="#cccccc", lw=1, ls="--")
+    # Panel 1: alias
+    a = box(ax, 0.9, 3.1, 0.8, 0.42, "a", LIGHT["blue"], BLUE, mono=True)
+    b = box(ax, 0.9, 2.3, 0.8, 0.42, "b", LIGHT["blue"], BLUE, mono=True)
+    outer = box(ax, 2.6, 2.7, 1.2, 0.6, "list\n[ • , • ]", LIGHT["orange"], ORANGE, fontsize=9)
+    arrow(ax, a["right"], outer["left"], BLUE)
+    arrow(ax, b["right"], outer["left"], BLUE)
+    i1 = box(ax, 2.1, 1.3, 0.9, 0.45, "[1, 2]", LIGHT["green"], GREEN, mono=True, fontsize=8.5)
+    i2 = box(ax, 3.1, 1.3, 0.9, 0.45, "[3, 4]", LIGHT["green"], GREEN, mono=True, fontsize=8.5)
+    arrow(ax, outer["bottom"], i1["top"])
+    arrow(ax, outer["bottom"], i2["top"])
+    # Panel 2: shallow
+    a = box(ax, 4.15, 3.1, 0.6, 0.42, "a", LIGHT["blue"], BLUE, mono=True)
+    b = box(ax, 4.15, 1.9, 0.6, 0.42, "b", LIGHT["blue"], BLUE, mono=True)
+    oa = box(ax, 5.15, 3.1, 0.95, 0.5, "[ • , • ]", LIGHT["orange"], ORANGE, fontsize=9)
+    ob = box(ax, 5.15, 1.9, 0.95, 0.5, "[ • , • ]", LIGHT["orange"], ORANGE, fontsize=9)
+    arrow(ax, a["right"], oa["left"], BLUE)
+    arrow(ax, b["right"], ob["left"], BLUE)
+    i1 = box(ax, 6.75, 3.1, 0.8, 0.42, "[1, 2]", LIGHT["green"], GREEN, mono=True, fontsize=8)
+    i2 = box(ax, 6.75, 1.9, 0.8, 0.42, "[3, 4]", LIGHT["green"], GREEN, mono=True, fontsize=8)
+    for outer in (oa, ob):
+        arrow(ax, outer["right"], i1["left"], GREY)
+        arrow(ax, outer["right"], i2["left"], GREY)
+    ax.text(5.5, 0.6, "a[0].append(9) is visible through b", ha="center", fontsize=8.5, color=RED)
+    # Panel 3: deep
+    a = box(ax, 7.85, 3.1, 0.7, 0.42, "a", LIGHT["blue"], BLUE, mono=True)
+    b = box(ax, 7.85, 1.75, 0.7, 0.42, "b", LIGHT["blue"], BLUE, mono=True)
+    for y, name in ((3.1, a), (1.75, b)):
+        outer = box(ax, 9.0, y, 1.0, 0.45, "[ • , • ]", LIGHT["orange"], ORANGE, fontsize=8.5)
+        arrow(ax, name["right"], outer["left"], BLUE)
+        ax.text(10.15, y + 0.17, "[1, 2]", fontsize=8, family="monospace", color=GREEN, va="center")
+        ax.text(10.15, y - 0.17, "[3, 4]", fontsize=8, family="monospace", color=GREEN, va="center")
+        arrow(ax, outer["right"], (10.1, y), GREY)
+    ax.text(9.15, 0.6, "fully independent", ha="center", fontsize=8.5, color=GREEN)
+    save(fig, L05 / "list_aliasing.png")
+
+
+def batches_and_split() -> None:
+    fig, ax = new_canvas(11, 4.2)
+    ax.text(5.5, 3.95, "From one list to training data", ha="center", fontsize=13)
+    n = 10
+    x0, cell = 1.35, 0.95
+    ax.text(0.1, 3.25, "items", fontsize=9, va="center", color=GREY)
+    for i in range(n):
+        box(
+            ax,
+            x0 + 0.4 + i * cell,
+            3.25,
+            0.8,
+            0.45,
+            f"d{i + 1}",
+            LIGHT["blue"],
+            BLUE,
+            mono=True,
+            fontsize=9,
+        )
+    # chunk(items, 3)
+    ax.text(0.1, 2.25, "chunk\nsize=3", fontsize=8.5, va="center", color=GREY, family="monospace")
+    starts = range(0, n, 3)
+    for b, start in enumerate(starts):
+        size = min(3, n - start)
+        left = x0 + start * cell
+        ax.add_patch(
+            FancyBboxPatch(
+                (left, 2.03),
+                size * cell - 0.1,
+                0.45,
+                boxstyle="round,pad=0.02",
+                facecolor=LIGHT["orange"],
+                edgecolor=ORANGE,
+                lw=1.4,
+            )
+        )
+        ax.text(
+            left + (size * cell - 0.1) / 2,
+            2.25,
+            f"batch {b + 1}",
+            ha="center",
+            va="center",
+            fontsize=9,
+        )
+    # train_test_split(items, 0.2)
+    ax.text(0.1, 1.2, "split\ntest=0.2", fontsize=8.5, va="center", color=GREY, family="monospace")
+    ax.add_patch(
+        FancyBboxPatch(
+            (x0, 0.98),
+            8 * cell - 0.1,
+            0.45,
+            boxstyle="round,pad=0.02",
+            facecolor=LIGHT["green"],
+            edgecolor=GREEN,
+            lw=1.4,
+        )
+    )
+    ax.text(
+        x0 + (8 * cell - 0.1) / 2,
+        1.2,
+        "train: d1 ... d8 (the past)",
+        ha="center",
+        va="center",
+        fontsize=9,
+    )
+    ax.add_patch(
+        FancyBboxPatch(
+            (x0 + 8 * cell, 0.98),
+            2 * cell - 0.1,
+            0.45,
+            boxstyle="round,pad=0.02",
+            facecolor=LIGHT["red"],
+            edgecolor=RED,
+            lw=1.4,
+        )
+    )
+    ax.text(x0 + 9 * cell - 0.05, 1.2, "test: d9, d10", ha="center", va="center", fontsize=9)
+    ax.text(
+        5.5,
+        0.35,
+        "Time-ordered data: test on the most recent slice; never shuffle first.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L05 / "batches_and_split.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -587,6 +784,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "string_indexing": string_indexing,
     "text_cleaning_pipeline": text_cleaning_pipeline,
     "unicode_encoding": unicode_encoding,
+    "sliding_window": sliding_window,
+    "list_aliasing": list_aliasing,
+    "batches_and_split": batches_and_split,
 }
 
 

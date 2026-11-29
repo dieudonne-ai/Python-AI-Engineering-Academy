@@ -380,6 +380,103 @@ L04_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L05_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 05 — Lists and Tuples\n\n"
+        "Interactive companion to `lesson.md`. Predict each output before running the cell, "
+        "then change the data (try your own market's prices!) and run it again.",
+    ),
+    ("md", "## 1. Lists are mutable, tuples are not"),
+    (
+        "code",
+        "prices = [3200, 2950, 3400, 3100]  # maize, KES per bag\n"
+        "record = ('Kisumu', 'maize', 3200)\n"
+        "prices[0] = 3250\nprint(prices)\n"
+        "try:\n    record[2] = 3250\nexcept TypeError as error:\n    print('TypeError:', error)",
+    ),
+    ("md", "## 2. Slicing a price series"),
+    (
+        "code",
+        "week = [102, 104, 103, 107, 110, 108, 111]\n"
+        "print(week[:3], week[-3:], week[::2], week[::-1])\n"
+        "windows = [week[i : i + 3] for i in range(len(week) - 2)]\n"
+        "print(windows)",
+    ),
+    ("md", "## 3. Mutating methods return `None`"),
+    (
+        "code",
+        "basket = ['rice', 'maize', 'beans']\n"
+        "result = basket.sort()\n"
+        "print('sort() returned', result, '-> basket =', basket)\n"
+        "print('sorted() returns a new list:', sorted(['teff', 'Maize', 'beans'], key=str.lower))",
+    ),
+    ("md", "## 4. Aliasing and copies\n\nPredict all three lines before running."),
+    (
+        "code",
+        "import copy\n\n"
+        "grid = [[1, 2], [3, 4]]\n"
+        "alias, shallow, deep = grid, grid.copy(), copy.deepcopy(grid)\n"
+        "grid[0].append(9)\n"
+        "print('alias  ', alias)\nprint('shallow', shallow)\nprint('deep   ', deep)",
+    ),
+    (
+        "code",
+        "wrong = [[0] * 3] * 2\nwrong[0][0] = 1\n"
+        "right = [[0] * 3 for _ in range(2)]\nright[0][0] = 1\n"
+        "print(wrong, right)",
+    ),
+    ("md", "## 5. Unpacking and sorting records"),
+    (
+        "code",
+        "markets = [('Kisumu', 3200), ('Eldoret', 2900), ('Nakuru', 3350), ('Kitale', 3200)]\n"
+        "for name, price in sorted(markets, key=lambda r: (-r[1], r[0])):\n"
+        "    print(f'{name:<8} {price:>6,}')\n"
+        "first, *rest = markets\nprint('first:', first, '| others:', len(rest))",
+    ),
+    ("md", "## 6. Moving average: naive versus running sum"),
+    (
+        "code",
+        "import timeit\n\n\n"
+        "def sma_naive(xs, w):\n"
+        "    return [sum(xs[i : i + w]) / w for i in range(len(xs) - w + 1)]\n\n\n"
+        "def sma_running(xs, w):\n"
+        "    total = sum(xs[:w])\n    out = [total / w]\n"
+        "    for i in range(w, len(xs)):\n"
+        "        total += xs[i] - xs[i - w]\n        out.append(total / w)\n    return out\n\n\n"
+        "series = list(range(5_000))\n"
+        "assert sma_naive(series, 50) == sma_running(series, 50)\n"
+        "for fn in (sma_naive, sma_running):\n"
+        "    seconds = timeit.timeit(lambda: fn(series, 50), number=5)\n"
+        "    print(f'{fn.__name__:<12} {seconds * 1000:7.1f} ms')",
+    ),
+    ("md", "## 7. Mini-batches and a chronological split"),
+    (
+        "code",
+        "days = [f'd{i}' for i in range(1, 11)]\n"
+        "batches = [days[i : i + 3] for i in range(0, len(days), 3)]\n"
+        "print('batches:', batches)\n"
+        "n_test = round(len(days) * 0.2)\n"
+        "train, test = days[:-n_test], days[-n_test:]\n"
+        "print('train:', train)\nprint('test: ', test)",
+    ),
+    ("md", "## 8. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "moving_average": lambda m: assert_(\n'
+            "        m.moving_average([100, 102, 104, 103], 2) == [101.0, 103.0, 103.5]\n"
+            "    ),\n"
+            '    "price_range": lambda m: assert_(m.price_range([5, 9, 2]) == (2, 9, 7)),\n'
+            '    "chunk": lambda m: assert_(m.chunk([1, 2, 3], 2) == [[1, 2], [3]]),\n'
+            '    "rotate": lambda m: assert_(m.rotate([1, 2, 3], 1) == [3, 1, 2]),\n'
+            '    "merge_sorted": lambda m: assert_(m.merge_sorted([1], [0, 2]) == [0, 1, 2]),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -391,6 +488,7 @@ NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-02-control-flow" / "notebook.ipynb": L02_CELLS,
     M01 / "lesson-03-functions" / "notebook.ipynb": L03_CELLS,
     M01 / "lesson-04-strings" / "notebook.ipynb": L04_CELLS,
+    M01 / "lesson-05-lists-and-tuples" / "notebook.ipynb": L05_CELLS,
 }
 
 
