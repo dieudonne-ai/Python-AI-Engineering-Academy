@@ -8,13 +8,78 @@ which commits were made, which tests ran, and what comes next.
 | Metric | Value |
 |--------|-------|
 | Modules started | 1 (Module 01 — Python Foundations) |
-| Lessons completed | 4 / 9 in Module 01 |
-| Automated tests | 195 passing |
-| Notebooks (executed) | 4 |
-| Diagrams | 12 |
-| PDF handouts | 4 |
+| Lessons completed | 6 / 9 in Module 01 |
+| Automated tests | 337 passing |
+| Notebooks (executed) | 6 |
+| Diagrams | 18 |
+| PDF handouts | 6 |
 
 ## Sessions
+
+### 2026-11-29 — Session 3: Lessons 05-06 and lesson-structure checks
+
+**Lessons completed**
+- Module 01 · Lesson 05 — Lists and tuples (price series, copies, sorting, batching)
+- Module 01 · Lesson 06 — Dictionaries and sets (hashing, set algebra, vocabularies)
+
+**Files created**
+- `modules/01-python-foundations/lesson-05-lists-and-tuples/` — `lesson.md`,
+  `examples.py`, `exercises.py` (13 exercises), `solutions.py`, `notebook.ipynb`,
+  `diagrams/` (`sliding_window.png`, `list_aliasing.png`, `batches_and_split.png`)
+- `modules/01-python-foundations/lesson-06-dicts-and-sets/` — `lesson.md`,
+  `examples.py`, `exercises.py` (14 exercises), `solutions.py`, `notebook.ipynb`,
+  `diagrams/` (`hash_table.png`, `set_operations.png`, `vocabulary_pipeline.png`)
+- `docs/pdf/01-python-foundations--lesson-05-lists-and-tuples.pdf`,
+  `docs/pdf/01-python-foundations--lesson-06-dicts-and-sets.pdf`
+- `tests/test_m01_l05_lists_and_tuples.py`, `tests/test_m01_l06_dicts_and_sets.py`,
+  `tests/test_lesson_structure.py`
+
+**Files modified**
+- `tools/build_diagrams.py` (six new diagrams), `tools/build_notebooks.py` (two new
+  notebooks), `tools/build_pdfs.py` (escaped pipes in tables), `tests/test_docs.py`
+- `modules/01-python-foundations/README.md`, `docs/pdf/README.md`, `ROADMAP.md`,
+  `PROGRESS.md`
+
+**Commits**
+1. Add Lesson 05: lists and tuples for price series and ML batching
+2. Support GitHub-style escaped pipes in PDF table conversion
+3. Add Lesson 06: dictionaries and sets, from hashing to vocabularies
+4. Add structural tests for lesson Markdown and course indexes
+5. Update roadmap and progress log for session 3 (this entry)
+
+**Tests and quality checks executed**
+- `ruff check .` — all checks passed
+- `ruff format --check .` — all files formatted (including code blocks in `lesson.md`)
+- `pytest` — 337 passed (was 195): 37 for Lesson 05, 34 for Lesson 06, 54 lesson-
+  structure checks, 1 new PDF-converter test, plus the per-lesson notebook, diagram,
+  PDF and material-quality checks for the two new lessons
+- `python tools/build_notebooks.py --check` — all six notebooks execute without errors
+- Both new `examples.py` scripts run cleanly; doctests in both solution files pass
+- `ACADEMY_TARGET=exercises pytest` on the new lessons fails as expected on the
+  unimplemented stubs (the learner's workspace)
+- The new structural tests were checked to fail on a deliberately broken lesson (an
+  orphan diagram and an undescribed exercise), then the lesson was restored
+
+**Notes**
+- The first draft of the structure test flagged `relu`, `sigmoid` and `identity` in
+  Lesson 03 as undescribed exercises; they are provided helpers, so the test now
+  considers only functions that are still stubs.
+- The PDF builder printed a stray backslash for `\|` in Markdown tables (needed on
+  GitHub for the set-union operator); fixed and tested.
+- Pedagogical points added: `round()` uses banker's rounding (affects split sizes);
+  `1`, `1.0` and `True` collapse to one dict key; string hashes are randomised per
+  process; `isdisjoint` as a train/test leakage check.
+- Real-world contexts used: Kenyan maize market prices, moving averages and
+  percentage changes for price alerts, chronological splits for demand forecasting,
+  monthly customer retention and churn, duplicate mobile-money transaction codes,
+  validating USSD/API payloads, Swahili SMS vocabularies and the agglutination
+  argument for subword tokenizers.
+
+**Planned for next session**
+- Lesson 07 — Errors and exceptions (robust parsing of payloads and transaction
+  records)
+- Lesson 08 — Files, paths, CSV and JSON (market-price CSVs, saving a vocabulary)
+- Diagrams, notebooks, PDFs and tests for both
 
 ### 2026-11-28 — Session 2: Lessons 03-04 and material quality checks
 

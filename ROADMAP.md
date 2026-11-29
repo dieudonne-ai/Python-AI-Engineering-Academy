@@ -11,8 +11,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 | 02 | Control flow: conditions and loops | ✅ |
 | 03 | Functions, scope and docstrings | ✅ |
 | 04 | Strings and text processing | ✅ |
-| 05 | Lists and tuples | ⬜ |
-| 06 | Dictionaries and sets | ⬜ |
+| 05 | Lists and tuples | ✅ |
+| 06 | Dictionaries and sets | ✅ |
 | 07 | Errors and exceptions | ⬜ |
 | 08 | Files, paths, CSV and JSON | ⬜ |
 | 09 | Mini-project: mobile-money transaction ledger (CLI) | ⬜ |
@@ -81,8 +81,12 @@ packaging, documentation, CI/CD.
 - Health triage assistant with safety guardrails ⬜
 
 ## Next session
-- Module 01 · Lesson 03 — Functions, scope and docstrings (parameters, defaults,
-  `*args`/`**kwargs`, return values, LEGB scope, pure functions, docstrings and
-  doctests; use case: reusable feature-engineering helpers).
-- Module 01 · Lesson 04 — Strings and text processing (methods, slicing, Unicode,
-  normalisation; use case: cleaning SMS and multilingual text for NLP).
+- Module 01 · Lesson 07 — Errors and exceptions (`try`/`except`/`else`/`finally`,
+  raising and re-raising, custom exception classes, validating untrusted input,
+  fail-fast vs graceful degradation; use case: robust parsing of USSD/API payloads
+  and mobile-money records).
+- Module 01 · Lesson 08 — Files, paths, CSV and JSON (`pathlib`, encodings,
+  `csv` and `json` modules, streaming large files; use case: loading market-price
+  CSVs and saving a vocabulary to JSON).
+- Then Lesson 09 — Mini-project: mobile-money transaction ledger CLI, which closes
+  Module 01.
