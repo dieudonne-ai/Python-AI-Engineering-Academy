@@ -477,6 +477,96 @@ L05_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L06_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 06 — Dictionaries and Sets\n\n"
+        "Interactive companion to `lesson.md`. Predict each output first, then experiment: "
+        "add your own SMS messages, markets and customer IDs.",
+    ),
+    ("md", "## 1. `d[key]` versus `d.get(key, default)`"),
+    (
+        "code",
+        "customer = {'name': 'Amina', 'phone': '+254712345678', 'balance': 1500}\n"
+        "print(customer['name'], customer.get('email'), customer.get('email', 'n/a'))\n"
+        "try:\n    customer['email']\nexcept KeyError as error:\n    print('KeyError:', error)",
+    ),
+    ("md", "## 2. Counting and grouping"),
+    (
+        "code",
+        "words = 'mvua itanyesha kesho mvua kubwa kesho asubuhi mvua'.split()\n"
+        "counts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n"
+        "print(counts)\n\n"
+        "transactions = [('Kisumu', 100), ('Nakuru', 50), ('Kisumu', 300)]\n"
+        "by_market = {}\nfor market, amount in transactions:\n"
+        "    by_market.setdefault(market, []).append(amount)\n"
+        "print(by_market)",
+    ),
+    ("md", "## 3. Hashable keys\n\nWhich of these lines fail, and why?"),
+    (
+        "code",
+        "for key in [('Kisumu', 'maize'), 'mvua', 42, frozenset({'a'}), ['a', 'list'], {'a': 1}]:\n"
+        "    try:\n        {key: True}\n        print(f'{key!r:<24} hashable')\n"
+        "    except TypeError:\n        print(f'{key!r:<24} NOT hashable')",
+    ),
+    ("md", "## 4. Set algebra on customer activity"),
+    (
+        "code",
+        "january = {'A01', 'A02', 'A03', 'A04'}\nfebruary = {'A02', 'A04', 'A05'}\n"
+        "print('retained:', sorted(january & february))\n"
+        "print('churned: ', sorted(january - february))\n"
+        "print('new:     ', sorted(february - january))\n"
+        "retention = len(january & february) / len(january)\n"
+        "print(f'retention rate: {retention:.0%}')",
+    ),
+    (
+        "md",
+        "## 5. Leakage check: do train and test share customers?\n\n"
+        "`isdisjoint` answers in one call.",
+    ),
+    (
+        "code",
+        "train_ids = {'A01', 'A02', 'A03'}\ntest_ids = {'A03', 'A09'}\n"
+        "print('disjoint:', train_ids.isdisjoint(test_ids))\n"
+        "print('leaked IDs:', sorted(train_ids & test_ids))",
+    ),
+    ("md", "## 6. List versus set membership"),
+    (
+        "code",
+        "import timeit\n\n"
+        "ids = list(range(100_000))\nid_set = set(ids)\n"
+        "for name, collection in [('list', ids), ('set', id_set)]:\n"
+        "    seconds = timeit.timeit(lambda: 99_999 in collection, number=200)\n"
+        "    print(f'{name:<4} {seconds * 1000:9.3f} ms')",
+    ),
+    ("md", "## 7. A vocabulary, encoding and bag-of-words"),
+    (
+        "code",
+        "corpus = ['mvua kesho', 'mvua kubwa kesho', 'jua kali']\n"
+        "counts = {}\nfor sms in corpus:\n    for token in sms.split():\n"
+        "        counts[token] = counts.get(token, 0) + 1\n"
+        "vocab = {'<pad>': 0, '<unk>': 1}\n"
+        "for token, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):\n"
+        "    vocab[token] = len(vocab)\n"
+        "ids = [vocab.get(t, vocab['<unk>']) for t in 'mvua leo'.split()]\n"
+        "bow = [0] * len(vocab)\nfor i in ids:\n    bow[i] += 1\n"
+        "print(vocab)\nprint('ids:', ids, '| bag of words:', bow)",
+    ),
+    ("md", "## 8. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "word_counts": lambda m: assert_(m.word_counts("aba") == {"a": 2, "b": 1}),\n'
+            '    "encode": lambda m: assert_(m.encode("x?", {"<unk>": 0, "x": 1}) == [1, 0]),\n'
+            '    "jaccard": lambda m: assert_(m.jaccard_similarity("ab", "bc") == 0.3333),\n'
+            '    "deep_get": lambda m: assert_(m.deep_get({"a": {"b": 1}}, "a.b") == 1),\n'
+            '    "first_duplicate": lambda m: assert_(m.first_duplicate([1, 2, 1]) == 1),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -489,6 +579,7 @@ NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-03-functions" / "notebook.ipynb": L03_CELLS,
     M01 / "lesson-04-strings" / "notebook.ipynb": L04_CELLS,
     M01 / "lesson-05-lists-and-tuples" / "notebook.ipynb": L05_CELLS,
+    M01 / "lesson-06-dicts-and-sets" / "notebook.ipynb": L06_CELLS,
 }
 
 

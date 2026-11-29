@@ -18,7 +18,7 @@ applications) is built on the ideas introduced here.
 | 03 | [Functions, scope and docstrings](lesson-03-functions/lesson.md) | parameters, `*args`/`**kwargs`, keyword-only, mutable defaults, LEGB, closures, registries, pure functions, docstrings |
 | 04 | [Strings and text processing](lesson-04-strings/lesson.md) | slicing, methods, f-string format specs, Unicode/UTF-8, NFC, SMS cleaning pipelines, n-grams |
 | 05 | [Lists and tuples](lesson-05-lists-and-tuples/lesson.md) | slicing, mutation vs new objects, aliasing and copies, unpacking, key functions, stable sort, Big-O, sliding windows, batching, chronological splits |
-| 06 | Dictionaries and sets | _planned_ |
+| 06 | [Dictionaries and sets](lesson-06-dicts-and-sets/lesson.md) | `get`/`setdefault`, insertion order, hashing and hashable keys, counting/grouping/inverting, set algebra, O(1) membership, vocabularies, encoding, bag-of-words |
 | 07 | Errors and exceptions | _planned_ |
 | 08 | Files, paths, CSV and JSON | _planned_ |
 | 09 | Mini-project: mobile-money ledger CLI | _planned_ |

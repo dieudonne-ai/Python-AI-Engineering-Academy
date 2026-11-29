@@ -19,7 +19,7 @@ import matplotlib
 matplotlib.use("Agg")  # headless backend: no display needed
 
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 M01 = ROOT / "modules" / "01-python-foundations"
@@ -28,6 +28,7 @@ L02 = M01 / "lesson-02-control-flow" / "diagrams"
 L03 = M01 / "lesson-03-functions" / "diagrams"
 L04 = M01 / "lesson-04-strings" / "diagrams"
 L05 = M01 / "lesson-05-lists-and-tuples" / "diagrams"
+L06 = M01 / "lesson-06-dicts-and-sets" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -771,6 +772,143 @@ def batches_and_split() -> None:
     save(fig, L05 / "batches_and_split.png")
 
 
+# --------------------------------------------------------------------------- lesson 06
+def hash_table() -> None:
+    fig, ax = new_canvas(11, 5.0)
+    ax.text(5.5, 4.75, "A dict is a hash table: key -> hash -> bucket", ha="center", fontsize=13)
+    n_buckets = 8
+    # Illustrative, fixed bucket numbers (real hashes of str change between runs).
+    entries = [("Kisumu", 3200, 5), ("Nakuru", 3350, 1), ("Eldoret", 2900, 6)]
+    ax.text(1.3, 4.2, "key", ha="center", fontsize=10, weight="bold")
+    ax.text(4.4, 4.2, "hash(key) % 8", ha="center", fontsize=10, weight="bold")
+    ax.text(8.6, 4.2, "buckets", ha="center", fontsize=10, weight="bold")
+    bucket_y = {i: 3.75 - i * 0.45 for i in range(n_buckets)}
+    for i in range(n_buckets):
+        y = bucket_y[i]
+        ax.text(
+            10.15, y, str(i), ha="center", va="center", fontsize=9, color=GREY, family="monospace"
+        )
+        box(ax, 8.6, y, 2.6, 0.36, "", "#f7f7f7", "#bbbbbb", fontsize=9)
+    for row, (key, value, bucket) in enumerate(entries):
+        y = 3.4 - row * 1.0
+        k = box(ax, 1.3, y, 1.6, 0.5, f'"{key}"', LIGHT["blue"], BLUE, mono=True, fontsize=9.5)
+        h = box(ax, 4.4, y, 1.6, 0.5, f"-> {bucket}", LIGHT["orange"], ORANGE, mono=True)
+        arrow(ax, k["right"], h["left"], BLUE)
+        target = box(
+            ax,
+            8.6,
+            bucket_y[bucket],
+            2.6,
+            0.36,
+            f'"{key}": {value}',
+            LIGHT["green"],
+            GREEN,
+            mono=True,
+            fontsize=9,
+        )
+        arrow(ax, h["right"], target["left"], GREY)
+    ax.text(
+        5.5,
+        0.15,
+        "Lookup = one hash + one jump: O(1) on average, however big the dict. "
+        "Keys must be immutable so their hash never changes.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L06 / "hash_table.png")
+
+
+def set_operations() -> None:
+    fig, axes = plt.subplots(1, 4, figsize=(11, 2.9), dpi=150)
+    jan_only, both, feb_only = "A01\nA03", "A02\nA04", "A05"
+    panels = [
+        ("jan & feb", "active both months", (False, True, False)),
+        ("jan | feb", "active in either", (True, True, True)),
+        ("jan - feb", "churned", (True, False, False)),
+        ("jan ^ feb", "in exactly one", (True, False, True)),
+    ]
+    for ax, (expr, meaning, (left, mid, right)) in zip(axes, panels, strict=True):
+        ax.set_xlim(0, 4)
+        ax.set_ylim(0, 3.4)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        # Shade the selected regions: fill whole circles, then paint the lens on top.
+        if left:
+            ax.add_patch(Circle((1.5, 1.7), 1.05, facecolor=LIGHT["blue"], edgecolor="none"))
+        if right:
+            ax.add_patch(Circle((2.5, 1.7), 1.05, facecolor=LIGHT["blue"], edgecolor="none"))
+        # The lens (intersection) is circle 2 clipped to circle 1.
+        lens_colour = (LIGHT["blue"] if left else LIGHT["orange"]) if mid else "white"
+        clip = Circle((1.5, 1.7), 1.05, transform=ax.transData)
+        lens = Circle((2.5, 1.7), 1.05, facecolor=lens_colour, edgecolor="none")
+        ax.add_patch(lens)
+        lens.set_clip_path(clip)
+        for cx in (1.5, 2.5):
+            ax.add_patch(Circle((cx, 1.7), 1.05, facecolor="none", edgecolor=GREY, lw=1.3))
+        ax.text(1.05, 1.7, jan_only, ha="center", va="center", fontsize=8, family="monospace")
+        ax.text(2.0, 1.7, both, ha="center", va="center", fontsize=8, family="monospace")
+        ax.text(2.95, 1.7, feb_only, ha="center", va="center", fontsize=8, family="monospace")
+        ax.text(1.2, 2.95, "jan", ha="center", fontsize=8.5, color=GREY)
+        ax.text(2.8, 2.95, "feb", ha="center", fontsize=8.5, color=GREY)
+        ax.text(2.0, 0.3, expr, ha="center", fontsize=10, family="monospace")
+        ax.text(2.0, -0.1, meaning, ha="center", fontsize=8.5, color=GREY)
+    fig.suptitle("Set algebra on monthly active customers", fontsize=13)
+    save(fig, L06 / "set_operations.png")
+
+
+def vocabulary_pipeline() -> None:
+    fig, ax = new_canvas(11, 4.8)
+    ax.text(5.5, 4.55, "From raw text to model input", ha="center", fontsize=13)
+    stages = [
+        ("training SMS", '"mvua kesho"\n"mvua kubwa kesho"\n"jua kali"', LIGHT["red"], RED),
+        ("word_counts", "mvua: 2\nkesho: 2\nkubwa: 1\njua: 1\nkali: 1", LIGHT["blue"], BLUE),
+        (
+            "build_vocabulary",
+            "<pad>: 0   <unk>: 1\nkesho: 2   mvua: 3\njua: 4    kali: 5\nkubwa: 6",
+            LIGHT["orange"],
+            ORANGE,
+        ),
+    ]
+    xs = [1.4, 4.2, 7.7]
+    widths = [2.4, 2.0, 3.0]
+    prev = None
+    for (title, body, face, edge), x, w in zip(stages, xs, widths, strict=True):
+        ax.text(x, 3.95, title, ha="center", fontsize=10, weight="bold")
+        b = box(ax, x, 2.95, w, 1.55, body, face, edge, mono=True, fontsize=8.5)
+        if prev is not None:
+            arrow(ax, prev["right"], b["left"])
+        prev = b
+    ax.text(10.0, 2.95, "saved with\nthe model", ha="center", va="center", fontsize=8.5, color=GREY)
+    # Inference row
+    new = box(ax, 1.4, 1.05, 1.8, 0.55, '"mvua leo"', LIGHT["green"], GREEN, mono=True)
+    ids = box(ax, 4.2, 1.05, 1.4, 0.55, "[3, 1]", LIGHT["green"], GREEN, mono=True)
+    bow = box(
+        ax,
+        7.7,
+        1.05,
+        3.0,
+        0.55,
+        "[0, 1, 0, 1, 0, 0, 0]",
+        LIGHT["green"],
+        GREEN,
+        mono=True,
+        fontsize=9,
+    )
+    arrow(ax, new["right"], ids["left"], label="encode", label_offset=(0, 0.22))
+    arrow(ax, ids["right"], bow["left"], label="bag_of_words", label_offset=(0, 0.22))
+    arrow(ax, (7.7, 2.17), (7.7, 1.33), ORANGE)
+    ax.text(
+        5.5,
+        0.2,
+        'New text: "leo" was never seen in training, so it maps to <unk> = 1.',
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L06 / "vocabulary_pipeline.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -787,6 +925,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "sliding_window": sliding_window,
     "list_aliasing": list_aliasing,
     "batches_and_split": batches_and_split,
+    "hash_table": hash_table,
+    "set_operations": set_operations,
+    "vocabulary_pipeline": vocabulary_pipeline,
 }
 
 

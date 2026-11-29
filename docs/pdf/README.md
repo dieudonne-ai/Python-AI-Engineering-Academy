@@ -10,3 +10,4 @@ Printable versions of every lesson, generated from `lesson.md` by
 | 01 Python Foundations | 03 Functions, scope and docstrings | [download](01-python-foundations--lesson-03-functions.pdf) |
 | 01 Python Foundations | 04 Strings and text processing | [download](01-python-foundations--lesson-04-strings.pdf) |
 | 01 Python Foundations | 05 Lists and tuples | [download](01-python-foundations--lesson-05-lists-and-tuples.pdf) |
+| 01 Python Foundations | 06 Dictionaries and sets | [download](01-python-foundations--lesson-06-dicts-and-sets.pdf) |
