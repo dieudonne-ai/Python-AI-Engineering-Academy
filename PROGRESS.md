@@ -8,13 +8,84 @@ which commits were made, which tests ran, and what comes next.
 | Metric | Value |
 |--------|-------|
 | Modules started | 1 (Module 01 — Python Foundations) |
-| Lessons completed | 6 / 9 in Module 01 |
-| Automated tests | 337 passing |
-| Notebooks (executed) | 6 |
-| Diagrams | 18 |
-| PDF handouts | 6 |
+| Lessons completed | 8 / 9 in Module 01 |
+| Automated tests | 479 passing |
+| Notebooks (executed) | 8 |
+| Diagrams | 24 |
+| PDF handouts | 8 |
 
 ## Sessions
+
+### 2026-11-29 — Session 4: Lessons 07-08 and exercise/solution drift checks
+
+**Lessons completed**
+- Module 01 · Lesson 07 — Errors and exceptions (tracebacks, hierarchy, chaining,
+  quarantine, validation, retry with backoff, fail-fast configuration)
+- Module 01 · Lesson 08 — Files, paths, CSV and JSON (pathlib, UTF-8, CSV quoting,
+  JSON round trips, JSON Lines logs, atomic writes, SHA-256 fingerprints)
+
+**Files created**
+- `modules/01-python-foundations/lesson-07-errors-and-exceptions/` — `lesson.md`,
+  `examples.py`, `exercises.py` (12 exercises), `solutions.py`, `notebook.ipynb`,
+  `diagrams/` (`exception_hierarchy.png`, `try_flow.png`, `error_quarantine.png`)
+- `modules/01-python-foundations/lesson-08-files-csv-json/` — `lesson.md`,
+  `examples.py`, `exercises.py` (12 exercises), `solutions.py`, `notebook.ipynb`,
+  `diagrams/` (`path_anatomy.png`, `file_formats.png`, `atomic_write.png`)
+- `docs/pdf/01-python-foundations--lesson-07-errors-and-exceptions.pdf`,
+  `docs/pdf/01-python-foundations--lesson-08-files-csv-json.pdf`
+- `tests/test_m01_l07_errors_and_exceptions.py`, `tests/test_m01_l08_files_csv_json.py`
+
+**Files modified**
+- `tools/build_diagrams.py` (six new diagrams), `tools/build_notebooks.py` (two new
+  notebooks), `tools/build_pdfs.py` (`--only` option), `tests/test_lesson_quality.py`
+  (exercise examples are checked against the solutions)
+- `modules/01-python-foundations/README.md`, `docs/pdf/README.md`, `ROADMAP.md`,
+  `PROGRESS.md`
+
+**Commits**
+1. Add Lesson 07: errors and exceptions for robust data pipelines
+2. Add Lesson 08: files, paths, CSV and JSON for data pipelines
+3. Check exercise examples against solutions; add --only to PDF builder
+4. Update roadmap and progress log for session 4 (this entry)
+
+**Tests and quality checks executed**
+- `ruff check .` — all checks passed
+- `ruff format --check .` — all files formatted (including code blocks in `lesson.md`)
+- `pytest` — 479 passed (was 337): 67 for Lesson 07, 33 for Lesson 08, 8 new
+  example-drift checks, plus the per-lesson notebook, diagram, PDF, structure and
+  material-quality checks for the two new lessons
+- `python tools/build_notebooks.py --check` — all eight notebooks execute without errors
+- Both new `examples.py` scripts run cleanly; doctests in both solution files pass
+- `ACADEMY_TARGET=exercises pytest` on the new lessons fails as expected on the
+  unimplemented stubs (the learner's workspace)
+- The new drift check was verified to fail on a deliberately altered example in
+  Lesson 06, then the file was restored
+
+**Notes**
+- Commits from this session onward are authored under the repository owner's
+  identity rather than a generic bot identity.
+- `exercises.py` stubs for the new lessons were derived from `solutions.py` so that
+  signatures and docstrings match exactly; the new drift test now guards this for
+  every lesson (all 130 existing exercise examples already agreed).
+- A sentinel default (`object()`) made the exercise and solution signatures differ
+  because its repr includes a memory address; it now has a stable `<MISSING>` repr.
+- `decimal.InvalidOperation` is an `ArithmeticError`, not a `ValueError` — called out
+  in the lesson, the hierarchy diagram and the notebook.
+- While testing the drift check, a stale `__pycache__` (same file size and mtime
+  second after restoring a file) briefly produced a false failure; clearing the cache
+  fixed it. Worth remembering when editing lesson files programmatically.
+- Real-world contexts used: mobile-money statement reconciliation, SMS amount
+  parsing (`"KES 1,500"`, `"elfu moja"`), retrying SMS gateways and model endpoints
+  over mobile networks, fail-fast container configuration, Kenyan market price CSVs,
+  prediction logs in JSON Lines, atomic writes for offline clinic tablets during
+  power cuts, dataset fingerprints for reproducible research.
+
+**Planned for next session**
+- Lesson 09 — Mini-project: mobile-money transaction ledger CLI (combining
+  functions, collections, exceptions and files; `argparse`, CSV import, JSON state
+  saved atomically, summary reports), with tests
+- Module 01 review: a cumulative quiz/assessment and a module-level PDF
+- Begin Module 02 — Intermediate Python (comprehensions, iterators and generators)
 
 ### 2026-11-29 — Session 3: Lessons 05-06 and lesson-structure checks
 

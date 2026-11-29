@@ -13,8 +13,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 | 04 | Strings and text processing | ✅ |
 | 05 | Lists and tuples | ✅ |
 | 06 | Dictionaries and sets | ✅ |
-| 07 | Errors and exceptions | ⬜ |
-| 08 | Files, paths, CSV and JSON | ⬜ |
+| 07 | Errors and exceptions | ✅ |
+| 08 | Files, paths, CSV and JSON | ✅ |
 | 09 | Mini-project: mobile-money transaction ledger (CLI) | ⬜ |
 
 ### Module 02 — Intermediate Python ⬜
