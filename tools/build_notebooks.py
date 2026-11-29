@@ -567,6 +567,97 @@ L06_CELLS: list[tuple[str, str]] = [
     ),
 ]
 
+L07_CELLS: list[tuple[str, str]] = [
+    (
+        "md",
+        "# Lesson 07 — Errors and Exceptions\n\n"
+        "Interactive companion to `lesson.md`. Predict what each cell prints, run it with "
+        "**Shift+Enter**, then break things on purpose and read the error.",
+    ),
+    ("md", "## 1. Reading a traceback\n\nRead the printed traceback from the bottom up."),
+    (
+        "code",
+        "import traceback\n\n\ndef average(values):\n    return sum(values) / len(values)\n\n\n"
+        "try:\n    average([])\nexcept ZeroDivisionError:\n"
+        "    print(traceback.format_exc(limit=-1))",
+    ),
+    ("md", "## 2. Common exceptions and the hierarchy"),
+    (
+        "code",
+        "attempts = {\n    \"int('12a')\": lambda: int('12a'),\n"
+        "    \"'5' + 5\": lambda: '5' + 5,\n    \"[1, 2][5]\": lambda: [1, 2][5],\n"
+        "    \"{'a': 1}['b']\": lambda: {'a': 1}['b'],\n    '10 / 0': lambda: 10 / 0,\n}\n"
+        "for code, attempt in attempts.items():\n    try:\n        attempt()\n"
+        "    except Exception as error:\n"
+        "        parents = [c.__name__ for c in type(error).__mro__[1:-2]]\n"
+        "        print(f'{code:<15} {type(error).__name__:<18} parents: {parents}')",
+    ),
+    (
+        "code",
+        "from decimal import InvalidOperation\n\n"
+        "print('KeyError is a LookupError:', issubclass(KeyError, LookupError))\n"
+        "print('TimeoutError is an OSError:', issubclass(TimeoutError, OSError))\n"
+        "print('InvalidOperation is a ValueError:', issubclass(InvalidOperation, ValueError))\n"
+        "print('KeyboardInterrupt is an Exception:', issubclass(KeyboardInterrupt, Exception))",
+    ),
+    ("md", "## 3. `try` / `except` / `else` / `finally`"),
+    (
+        "code",
+        "from decimal import Decimal\n\n\ndef convert(raw):\n    try:\n"
+        "        amount = Decimal(raw)\n    except InvalidOperation:\n"
+        "        print(f'{raw!r}: not a number')\n    else:\n"
+        "        print(f'{raw!r}: parsed {amount}')\n    finally:\n"
+        "        print('   (finally ran)')\n\n\n"
+        "for raw in ['1500.50', 'elfu moja']:\n    convert(raw)",
+    ),
+    ("md", "## 4. Custom exceptions and chaining"),
+    (
+        "code",
+        "class RecordError(ValueError):\n    pass  # a record could not be parsed\n\n\n"
+        "def parse_line(line):\n    code, raw = line.split(',')\n    try:\n"
+        "        return code, Decimal(raw)\n    except InvalidOperation as error:\n"
+        "        raise RecordError(f'bad amount in record {code!r}') from error\n\n\n"
+        "try:\n    parse_line('QK7X2,lots')\nexcept ValueError as error:  # still a ValueError!\n"
+        "    print(repr(error))\n    print('cause:', repr(error.__cause__))",
+    ),
+    ("md", "## 5. Quarantine bad rows and monitor the error rate"),
+    (
+        "code",
+        "lines = ['QK1,1500', 'QK2,abc', 'QK3,250', 'broken', 'QK5,-3']\n"
+        "good, bad = [], []\nfor number, line in enumerate(lines, start=1):\n    try:\n"
+        "        code, raw = line.split(',')\n        amount = Decimal(raw)\n"
+        "        if amount <= 0:\n            raise ValueError('amount must be positive')\n"
+        "    except (ValueError, InvalidOperation) as error:\n"
+        "        bad.append((number, type(error).__name__, str(error)[:40]))\n    else:\n"
+        "        good.append((code, amount))\n"
+        "print('good:', good)\nfor row in bad:\n    print('bad :', row)\n"
+        "print(f'error rate: {len(bad) / len(lines):.0%}')",
+    ),
+    ("md", "## 6. Retry with exponential backoff\n\nOnly transient errors are retried."),
+    (
+        "code",
+        "calls = 0\n\n\ndef call_gateway():\n    global calls\n    calls += 1\n"
+        "    if calls < 3:\n        raise TimeoutError(f'timeout on call {calls}')\n"
+        "    return 'delivered'\n\n\n"
+        "for attempt in range(4):\n    try:\n        print(call_gateway())\n        break\n"
+        "    except (ConnectionError, TimeoutError) as error:\n"
+        "        print(f'{error}; waiting {0.5 * 2**attempt:.1f}s (simulated)')",
+    ),
+    ("md", "## 7. Check your exercises"),
+    (
+        "code",
+        SELF_CHECK_TEMPLATE.format(
+            checks="{\n"
+            '    "safe_divide": lambda m: assert_(m.safe_divide(1, 0, default=0) == 0),\n'
+            '    "to_int_or_none": lambda m: assert_(m.to_int_or_none("x") is None),\n'
+            '    "parse_amount": lambda m: assert_(m.parse_amount("KES 1,500") == Decimal(1500)),\n'
+            '    "classify": lambda m: assert_(m.classify_exception(TimeoutError()) == "retry"),\n'
+            '    "first_valid": lambda m: assert_(m.first_valid(["x", "2"], int) == 2),\n'
+            "}"
+        ),
+    ),
+]
+
 ASSERT_HELPER = (
     "from decimal import Decimal\n\n\ndef assert_(condition):\n"
     '    """Small helper so checks can be written as lambdas."""\n'
@@ -580,6 +671,7 @@ NOTEBOOKS: dict[Path, list[tuple[str, str]]] = {
     M01 / "lesson-04-strings" / "notebook.ipynb": L04_CELLS,
     M01 / "lesson-05-lists-and-tuples" / "notebook.ipynb": L05_CELLS,
     M01 / "lesson-06-dicts-and-sets" / "notebook.ipynb": L06_CELLS,
+    M01 / "lesson-07-errors-and-exceptions" / "notebook.ipynb": L07_CELLS,
 }
 
 

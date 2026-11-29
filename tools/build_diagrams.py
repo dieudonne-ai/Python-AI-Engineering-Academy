@@ -29,6 +29,7 @@ L03 = M01 / "lesson-03-functions" / "diagrams"
 L04 = M01 / "lesson-04-strings" / "diagrams"
 L05 = M01 / "lesson-05-lists-and-tuples" / "diagrams"
 L06 = M01 / "lesson-06-dicts-and-sets" / "diagrams"
+L07 = M01 / "lesson-07-errors-and-exceptions" / "diagrams"
 
 # A small, colour-blind-friendly palette.
 BLUE = "#3b6ea8"
@@ -909,6 +910,227 @@ def vocabulary_pipeline() -> None:
     save(fig, L06 / "vocabulary_pipeline.png")
 
 
+# --------------------------------------------------------------------------- lesson 07
+def exception_hierarchy() -> None:
+    fig, ax = new_canvas(12.6, 5.6)
+    ax.text(6.3, 5.35, "Part of the built-in exception hierarchy", ha="center", fontsize=13)
+    ax.text(
+        6.3,
+        4.95,
+        "except X: catches X and every class below it",
+        ha="center",
+        fontsize=9.5,
+        color=GREY,
+    )
+
+    def node(x, y, label, face=LIGHT["blue"], edge=BLUE, w=None):
+        width = w or 0.078 * len(label) + 0.45
+        return box(ax, x, y, width, 0.42, label, face, edge, mono=True, fontsize=8.5)
+
+    def link(parent, child):
+        ax.plot(
+            [parent["bottom"][0], child["top"][0]],
+            [parent["bottom"][1], child["top"][1]],
+            color="#9a9a9a",
+            lw=1.2,
+        )
+
+    base = node(6.3, 4.4, "BaseException", LIGHT["red"], RED)
+    interrupt = node(2.0, 3.5, "KeyboardInterrupt", LIGHT["red"], RED)
+    sysexit = node(4.3, 3.5, "SystemExit", LIGHT["red"], RED)
+    exc = node(8.0, 3.5, "Exception", LIGHT["orange"], ORANGE)
+    for child in (interrupt, sysexit, exc):
+        link(base, child)
+    level2 = {
+        "ValueError": 1.0,
+        "TypeError": 2.95,
+        "LookupError": 4.9,
+        "ArithmeticError": 7.0,
+        "AttributeError": 9.2,
+        "OSError": 11.3,
+    }
+    nodes = {}
+    for label, x in level2.items():
+        nodes[label] = node(x, 2.45, label)
+        link(exc, nodes[label])
+    children = {
+        "ValueError": [("JSONDecodeError", 0.8, 1.45), ("RecordError*", 2.3, 0.6)],
+        "LookupError": [("KeyError", 4.3, 1.45), ("IndexError", 5.5, 0.6)],
+        "ArithmeticError": [("ZeroDivisionError", 6.4, 1.45), ("InvalidOperation", 8.1, 0.6)],
+        "OSError": [
+            ("FileNotFoundError", 10.2, 1.45),
+            ("ConnectionError", 11.3, 0.6),
+            ("TimeoutError", 12.1, 1.45),
+        ],
+    }
+    for parent, kids in children.items():
+        for label, x, y in kids:
+            face, edge = (LIGHT["green"], GREEN) if label.endswith("*") else (None, None)
+            child = node(x, y, label, face or "#f7f7f7", edge or GREY)
+            link(nodes[parent], child)
+    ax.text(
+        6.3,
+        0.05,
+        "Red: not caught by `except Exception` (do not swallow Ctrl+C).   "
+        "* RecordError: our own subclass of ValueError.   "
+        "InvalidOperation comes from the decimal module.",
+        ha="center",
+        fontsize=8.3,
+        color=GREY,
+    )
+    save(fig, L07 / "exception_hierarchy.png")
+
+
+def try_flow() -> None:
+    fig, ax = new_canvas(10.8, 5.2)
+    ax.text(5, 4.95, "How try / except / else / finally run", ha="center", fontsize=13)
+    t = box(ax, 5, 4.2, 2.6, 0.6, "try:\n  amount = Decimal(raw)", LIGHT["blue"], BLUE, mono=True)
+    ex = box(
+        ax,
+        2.3,
+        2.7,
+        3.0,
+        0.75,
+        "except InvalidOperation:\n  handle bad input",
+        LIGHT["red"],
+        RED,
+        mono=True,
+        fontsize=9,
+    )
+    el = box(
+        ax,
+        7.4,
+        2.7,
+        2.6,
+        0.75,
+        "else:\n  use amount",
+        LIGHT["green"],
+        GREEN,
+        mono=True,
+        fontsize=9,
+    )
+    fi = box(
+        ax,
+        5,
+        1.2,
+        3.4,
+        0.7,
+        "finally:\n  clean up (always)",
+        LIGHT["orange"],
+        ORANGE,
+        mono=True,
+        fontsize=9,
+    )
+    arrow(ax, t["bottom"], ex["top"], RED, "raised a matching\nexception", label_offset=(-0.9, 0.1))
+    arrow(ax, t["bottom"], el["top"], GREEN, "no exception", label_offset=(0.8, 0.1))
+    arrow(ax, ex["bottom"], fi["left"], GREY, rad=0.25)
+    arrow(ax, el["bottom"], fi["right"], GREY, rad=-0.25)
+    # Unhandled exception: an elbow-shaped dashed path that bypasses except/else.
+    ax.plot([6.3, 9.75, 9.75], [4.2, 4.2, 1.05], color=GREY, lw=1.2, ls="--")
+    arrow(ax, (9.75, 1.05), (6.7, 1.05), GREY)
+    ax.text(
+        9.85,
+        2.7,
+        "any other\nexception",
+        fontsize=8.5,
+        color=GREY,
+        ha="left",
+        va="center",
+    )
+    arrow(ax, fi["bottom"], (5, 0.45), GREY)
+    ax.text(
+        5.15,
+        0.6,
+        "...then it propagates to the caller",
+        fontsize=8.5,
+        color=GREY,
+        ha="left",
+    )
+    ax.text(
+        5,
+        0.05,
+        "Keep the try block small: only the line that can raise what you handle.",
+        ha="center",
+        fontsize=9,
+        color=GREY,
+    )
+    save(fig, L07 / "try_flow.png")
+
+
+def error_quarantine() -> None:
+    fig, ax = new_canvas(11.5, 4.6)
+    ax.text(5.75, 4.35, "Quarantine bad records instead of crashing", ha="center", fontsize=13)
+    lines = [
+        ("1", "QK1,+2547...,1500", True),
+        ("2", "garbage", False),
+        ("3", "QK3,0712...,50", False),
+        ("4", "QK4,+2567...,250", True),
+        ("5", "QK5,+2507...,-3", False),
+    ]
+    ax.text(1.75, 3.75, "input lines", ha="center", fontsize=10, weight="bold")
+    for i, (number, text, _) in enumerate(lines):
+        ax.text(
+            0.35, 3.25 - i * 0.55, number, fontsize=8.5, color=GREY, family="monospace", va="center"
+        )
+        box(ax, 1.9, 3.25 - i * 0.55, 2.6, 0.42, text, "#f7f7f7", GREY, mono=True, fontsize=8.5)
+    step = box(
+        ax,
+        5.4,
+        2.15,
+        2.5,
+        1.5,
+        "for each line:\n  try:\n    parse_record\n    validate",
+        LIGHT["blue"],
+        BLUE,
+        mono=True,
+        fontsize=9,
+    )
+    arrow(ax, (3.3, 2.15), step["left"])
+    good = box(
+        ax,
+        9.4,
+        3.15,
+        3.4,
+        0.95,
+        "records\nQK1 1500\nQK4  250",
+        LIGHT["green"],
+        GREEN,
+        mono=True,
+        fontsize=9,
+    )
+    bad = box(
+        ax,
+        9.4,
+        1.2,
+        3.4,
+        1.25,
+        "errors (line, reason)\n2 expected 3 fields\n3 phone not E.164\n5 bad amount",
+        LIGHT["red"],
+        RED,
+        mono=True,
+        fontsize=8.5,
+    )
+    arrow(ax, step["right"], good["left"], GREEN, "else", label_offset=(0, 0.25))
+    arrow(
+        ax,
+        step["right"],
+        bad["left"],
+        RED,
+        "except Record-/\nValidationError",
+        label_offset=(-0.55, -0.5),
+    )
+    ax.text(
+        5.75,
+        0.1,
+        "Bugs (AttributeError, KeyError...) are NOT caught: they must crash and be fixed. "
+        "Alert if the error rate jumps.",
+        ha="center",
+        fontsize=8.8,
+        color=GREY,
+    )
+    save(fig, L07 / "error_quarantine.png")
+
+
 DIAGRAMS: dict[str, Callable[[], None]] = {
     "names_and_objects": names_and_objects,
     "float_precision": float_precision,
@@ -928,6 +1150,9 @@ DIAGRAMS: dict[str, Callable[[], None]] = {
     "hash_table": hash_table,
     "set_operations": set_operations,
     "vocabulary_pipeline": vocabulary_pipeline,
+    "exception_hierarchy": exception_hierarchy,
+    "try_flow": try_flow,
+    "error_quarantine": error_quarantine,
 }
 
 
